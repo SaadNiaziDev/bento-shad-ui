@@ -37,9 +37,16 @@
 - [Badge](components/badge.md), [Avatar](components/avatar.md)
 - [Table](components/table.md), [List](components/list.md), [Data list](components/data-list.md)
 - [Timeline](components/timeline.md): events with markers, times and icons
-- [Chat](components/chat.md): conversation log, messages, typing indicator and prompt box
 - [Stat](components/stat.md) with sparkline, [Bar chart](components/bar-chart.md) with meter and legend, [Line chart](components/line-chart.md), [Progress](components/progress.md) with ring
 - [Accordion](components/accordion.md)
+
+## Chat
+
+- [Chat](components/chat.md): the parts together, and the log that stays at the latest message
+- [Message](components/message.md): messages, reply quotes, delivery status, dividers, notices, typing indicator
+- [Message attachments](components/message-attachments.md): photos, files, audio and places
+- [Prompt input](components/prompt-input.md): the box to write in
+- [Conversation list](components/conversation-list.md): chats to choose from, with unread counts
 
 ## Feedback
 

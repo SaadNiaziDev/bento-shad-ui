@@ -310,3 +310,29 @@ test('Masonry sets its column and gap variables', () => {
   assert.equal(html(h(UI.Masonry, { columns: 4, columnMin: '200px', gap: '16px' }, h('div', null, 'a'))), '<div class="bk-masonry" style="--columns:4;--column-min:200px;--gap:16px"><div>a</div></div>');
   assert.equal(html(h(UI.Masonry)), '<div class="bk-masonry"></div>');
 });
+
+test('Message status, quote, divider and notice', () => {
+  const msg = html(h(UI.Message, { from: 'user', time: '09:31', status: 'read' }, 'Hi'));
+  assert.match(msg, /<span>09:31<\/span><span class="bk-message-status" data-status="read"><span class="bk-sr-only">Read<\/span><\/span>/);
+  assert.match(html(h(UI.Message, { from: 'user', status: 'failed' }, 'x')), />Not sent</);
+  assert.equal(html(h(UI.MessageQuote, { name: 'Kofi', href: '#m41' }, 'The address?')), '<blockquote class="bk-message-quote"><a href="#m41"><span class="bk-message-quote-name">Kofi</span><span class="bk-message-quote-text">The address?</span></a></blockquote>');
+  assert.equal(html(h(UI.ChatDivider, null, 'Today')), '<div class="bk-chat-divider"><span>Today</span></div>');
+  assert.equal(html(h(UI.ChatNotice, null, 'Kofi joined')), '<p class="bk-chat-notice">Kofi joined</p>');
+});
+
+test('Message attachments: file and location', () => {
+  const file = html(h(UI.MessageFile, { name: 'tickets.pdf', href: '/t.pdf', size: '96 KB' }));
+  assert.match(file, /^<a href="\/t\.pdf" download="" class="bk-message-file"><span class="bk-message-file-kind" aria-hidden="true">PDF<\/span>/);
+  assert.match(file, /bk-message-file-name">tickets\.pdf<\/span><span class="bk-message-file-meta">96 KB/);
+  assert.match(html(h(UI.MessageFile, { name: 'notes', href: '/n', kind: 'txt' })), /aria-hidden="true">TXT</);
+  assert.match(html(h(UI.MessageLocation, { name: 'Martim Moniz', address: 'Lisbon', href: 'https://example.org/map' })), /^<a href="https:\/\/example\.org\/map" class="bk-message-location"><span class="bk-message-location-pin" aria-hidden="true"><\/span>/);
+});
+
+test('ConversationList renders links or buttons with unread counts and the current chat', () => {
+  const out = html(h(UI.ConversationList, { label: 'Conversations' },
+    h(UI.ConversationItem, { name: 'Mira', preview: 'Booked', time: '18:02', href: '/c/1', active: true }),
+    h(UI.ConversationItem, { name: 'Trip', preview: 'Address?', unread: 3 })));
+  assert.match(out, /^<ul aria-label="Conversations" class="bk-conversations"><li><a href="\/c\/1" class="bk-conversation" aria-current="page">/);
+  assert.match(out, /<li><button type="button" class="bk-conversation" data-unread="">/);
+  assert.match(out, /<span class="bk-conversation-unread">3<span class="bk-sr-only"> unread messages<\/span><\/span>/);
+});

@@ -1737,9 +1737,16 @@ Not every page needs a bento grid. Use `Card` (header, content, footer) in a sin
 - [Badge](components/badge.md), [Avatar](components/avatar.md)
 - [Table](components/table.md), [List](components/list.md), [Data list](components/data-list.md)
 - [Timeline](components/timeline.md): events with markers, times and icons
-- [Chat](components/chat.md): conversation log, messages, typing indicator and prompt box
 - [Stat](components/stat.md) with sparkline, [Bar chart](components/bar-chart.md) with meter and legend, [Line chart](components/line-chart.md), [Progress](components/progress.md) with ring
 - [Accordion](components/accordion.md)
+
+## Chat
+
+- [Chat](components/chat.md): the parts together, and the log that stays at the latest message
+- [Message](components/message.md): messages, reply quotes, delivery status, dividers, notices, typing indicator
+- [Message attachments](components/message-attachments.md): photos, files, audio and places
+- [Prompt input](components/prompt-input.md): the box to write in
+- [Conversation list](components/conversation-list.md): chats to choose from, with unread counts
 
 ## Feedback
 
@@ -1996,6 +2003,813 @@ Before writing UI code, read node_modules/bento-shad-ui/llms-full.txt.
 - Keep human-readable examples: four spaces per nesting level, clean HTML element boundaries and copyable source with preserved whitespace. Run `npm run docs:format` after editing examples.
 
 These are bento-shad-ui decisions, informed by Emil Kowalski’s public writing on [purposeful motion](https://emilkowal.ski/ui/you-dont-need-animations), [interaction details](https://emilkowal.ski/ui/7-practical-animation-tips) and [articulating design decisions for agents](https://emilkowal.ski/ui/agents-with-taste). They do not require his skill pack or add a motion dependency.
+
+<!-- docs/components/chat.md -->
+
+# Chat
+
+> The chat parts together, and the log that holds a conversation and stays at its latest message.
+
+```html
+<div
+    class="bk-stack"
+    style="--gap: 12px; max-width: 540px; margin-inline: auto; width: 100%"
+>
+    <div
+        class="bk-chat"
+        role="log"
+        aria-label="Trip chat with Mira"
+        style="max-height: 380px"
+        data-chat-demo
+    >
+        <div class="bk-chat-divider"><span>Yesterday</span></div>
+        <p class="bk-chat-notice">Mira created the trip “Lisbon in March”</p>
+        <div
+            class="bk-message"
+            data-from="assistant"
+        >
+            <span class="bk-message-avatar">
+                <span class="bk-avatar">MO</span>
+            </span>
+            <div class="bk-message-body">
+                <div class="bk-message-meta">
+                    <span class="bk-message-name">Mira</span>
+                    <span>18:02</span>
+                </div>
+                <div class="bk-message-content">
+                    <p>Booked the flat in Alfama. Here's the confirmation:</p>
+                    <a
+                        class="bk-message-file"
+                        href="#"
+                        download
+                    >
+                        <span
+                            class="bk-message-file-kind"
+                            aria-hidden="true"
+                        >
+                            PDF
+                        </span>
+                        <span class="bk-message-file-text">
+                            <span class="bk-message-file-name">
+                                alfama-flat.pdf
+                            </span>
+                            <span class="bk-message-file-meta">184 KB</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="bk-chat-divider"><span>Today</span></div>
+        <div
+            class="bk-message"
+            data-from="user"
+        >
+            <div class="bk-message-body">
+                <div class="bk-message-meta">
+                    <span>09:14</span>
+                    <span
+                        class="bk-message-status"
+                        data-status="read"
+                    >
+                        <span class="bk-sr-only">Read</span>
+                    </span>
+                </div>
+                <div class="bk-message-content">
+                    <blockquote class="bk-message-quote">
+                        <span class="bk-message-quote-name">Mira</span>
+                        <span class="bk-message-quote-text">
+                            Booked the flat in Alfama.
+                        </span>
+                    </blockquote>
+                    <p>
+                        Great, it's close to the tram. I'll sort the airport
+                        transfer.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form
+        class="bk-prompt"
+        data-chat-demo-form
+    >
+        <textarea
+            class="bk-prompt-input"
+            rows="1"
+            aria-label="Message"
+            placeholder="Write a message"
+        ></textarea>
+        <div class="bk-prompt-footer">
+            <button
+                class="bk-button bk-prompt-send"
+                data-size="icon-sm"
+                type="submit"
+                aria-label="Send"
+            >
+                <svg
+                    class="bk-icon"
+                    aria-hidden="true"
+                >
+                    <use href="#i-arrow-right" />
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>
+```
+
+```js
+const log = document.querySelector('[data-chat-demo]');
+document
+    .querySelector('[data-chat-demo-form]')
+    .addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = event.currentTarget.querySelector('textarea');
+        const text = input.value.trim();
+        if (!text) return;
+        const message = document.createElement('div');
+        message.className = 'bk-message';
+        message.dataset.from = 'user';
+        message.innerHTML =
+            '<div class="bk-message-body"><div class="bk-message-content"><p class="bk-message-text"></p></div></div>';
+        message.querySelector('p').textContent = text;
+        log.append(message);
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+    });
+```
+
+Type a message and press Enter: the script above adds it to the log, and the log stays at the bottom. There's nothing behind this preview, so connect your own messages.
+
+## The parts
+
+| Part | Page |
+|---|---|
+| The scrolling log | this page |
+| Messages, reply quotes, delivery status, dividers, notices and the typing indicator | [Message](message.md) |
+| Photos, files, audio and places in a message | [Message attachments](message-attachments.md) |
+| The box to write in | [Prompt input](prompt-input.md) |
+| The list of conversations beside the chat | [Conversation list](conversation-list.md) |
+
+The same parts suit a chat with an assistant (plain-text replies, a pencil character as its avatar) and a chat between people (bubbles, names, delivery status).
+
+## Usage
+
+```tsx
+import {
+    ChatDivider,
+    ChatLog,
+    Message,
+    PromptInput,
+} from 'bento-shad-ui/react';
+
+<ChatLog label="Trip chat with Mira">
+    <ChatDivider>Today</ChatDivider>
+    {messages.map((m) => (
+        <Message
+            key={m.id}
+            from={m.mine ? 'user' : 'assistant'}
+            name={m.mine ? undefined : m.author}
+            time={m.time}
+            status={m.mine ? m.status : undefined}
+        >
+            {m.text}
+        </Message>
+    ))}
+</ChatLog>
+<PromptInput onSubmit={send} />;
+```
+
+`ChatLog` keeps to the latest message as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again. Give it a height, or make it the growing child of a flex column, so it scrolls.
+
+### HTML
+
+The classes are the same. Load the script, and a `.bk-chat` follows new content while the reader is at the bottom. Your code adds the messages.
+
+## API
+
+<!-- props: ChatLogProps -->
+
+## Accessibility
+
+- The log has `role="log"`, so screen readers announce new messages. Give it a name with `label`.
+- Messages are announced in the order they're added. Keep the newest at the end of the log, not the start.
+
+<!-- docs/components/conversation-list.md -->
+
+# Conversation list
+
+> The list of chats to choose from, with the last message, time and unread count.
+
+```html
+<ul
+    class="bk-conversations"
+    aria-label="Conversations"
+    style="width: 100%; max-width: 340px"
+>
+    <li>
+        <a
+            class="bk-conversation"
+            href="#"
+            aria-current="page"
+        >
+            <span class="bk-avatar">MO</span>
+            <span class="bk-conversation-text">
+                <span class="bk-conversation-name">Mira Okafor</span>
+                <span class="bk-conversation-preview">
+                    Booked the flat in Alfama
+                </span>
+            </span>
+            <span class="bk-conversation-meta"><span>18:02</span></span>
+        </a>
+    </li>
+    <li>
+        <a
+            class="bk-conversation"
+            href="#"
+            data-unread
+        >
+            <span class="bk-avatar">LT</span>
+            <span class="bk-conversation-text">
+                <span class="bk-conversation-name">Lisbon trip</span>
+                <span class="bk-conversation-preview">
+                    Kofi: can someone send me the address?
+                </span>
+            </span>
+            <span class="bk-conversation-meta">
+                <span>09:12</span>
+                <span class="bk-conversation-unread">
+                    3
+                    <span class="bk-sr-only">unread messages</span>
+                </span>
+            </span>
+        </a>
+    </li>
+    <li>
+        <a
+            class="bk-conversation"
+            href="#"
+        >
+            <span class="bk-avatar">TL</span>
+            <span class="bk-conversation-text">
+                <span class="bk-conversation-name">Theo Lindqvist</span>
+                <span class="bk-conversation-preview">Thanks!</span>
+            </span>
+            <span class="bk-conversation-meta"><span>Mon</span></span>
+        </a>
+    </li>
+</ul>
+```
+
+The open conversation is marked with `aria-current="page"`. Unread conversations have a bold name and preview, and a count.
+
+## Usage
+
+```tsx
+import {
+    Avatar,
+    ConversationItem,
+    ConversationList,
+} from 'bento-shad-ui/react';
+
+<ConversationList label="Conversations">
+    {chats.map((c) => (
+        <ConversationItem
+            key={c.id}
+            href={`/chats/${c.id}`}
+            avatar={<Avatar fallback={c.initials} />}
+            name={c.name}
+            preview={c.lastMessage}
+            time={c.time}
+            unread={c.unread}
+            active={c.id === openId}
+        />
+    ))}
+</ConversationList>;
+```
+
+With `href` each item is a link. Without it, it's a button: handle `onClick` to switch conversations in place.
+
+## API
+
+<!-- props: ConversationListProps -->
+
+<!-- props: ConversationItemProps -->
+
+## Accessibility
+
+- Each item is one link or button, named by everything in it: name, preview, time and the unread count with its label ("3 unread messages").
+- The open conversation has `aria-current="page"`, and is marked with a background as well as for screen readers.
+- Previews are cut to one line on screen; screen readers still hear them in full.
+
+<!-- docs/components/message.md -->
+
+# Message
+
+> One message in a chat, with a reply quote, delivery status, dividers, notices and the typing indicator.
+
+```html
+<div
+    class="bk-chat"
+    role="log"
+    aria-label="Messages"
+    style="max-width: 520px; margin-inline: auto; width: 100%"
+>
+    <div
+        class="bk-message"
+        data-from="assistant"
+    >
+        <span class="bk-message-avatar">
+            <span
+                class="bk-illustration"
+                data-bk-character="pip"
+                data-mood="happy"
+            ></span>
+        </span>
+        <div class="bk-message-body">
+            <div class="bk-message-meta">
+                <span class="bk-message-name">Pip</span>
+                <span>09:30</span>
+            </div>
+            <div class="bk-message-content">
+                <p>
+                    March in Lisbon is mild by day and cool in the evening.
+                    Pack:
+                </p>
+                <ul>
+                    <li>a light jacket</li>
+                    <li>shoes with grip, for the polished stone streets</li>
+                </ul>
+            </div>
+            <div class="bk-message-actions">
+                <button
+                    class="bk-button"
+                    data-variant="ghost"
+                    data-size="xs"
+                    type="button"
+                    data-bk-copy="March in Lisbon is mild by day and cool in the evening."
+                >
+                    Copy
+                </button>
+            </div>
+        </div>
+    </div>
+    <div
+        class="bk-message"
+        data-from="user"
+    >
+        <div class="bk-message-body">
+            <div class="bk-message-meta">
+                <span>09:31</span>
+                <span
+                    class="bk-message-status"
+                    data-status="delivered"
+                >
+                    <span class="bk-sr-only">Delivered</span>
+                </span>
+            </div>
+            <div class="bk-message-content"><p>Will it rain?</p></div>
+        </div>
+    </div>
+    <div
+        class="bk-message"
+        data-from="assistant"
+    >
+        <span class="bk-message-avatar">
+            <span
+                class="bk-illustration"
+                data-bk-character="pip"
+                data-mood="thinking"
+            ></span>
+        </span>
+        <div class="bk-message-body">
+            <span
+                class="bk-typing"
+                role="status"
+            >
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span class="bk-sr-only">Pip is typing</span>
+            </span>
+        </div>
+    </div>
+</div>
+```
+
+`data-from="user"` puts a message on the right in a bubble; `assistant` puts it on the left as plain text. Use `assistant` for anyone other than the reader, people included.
+
+## Usage
+
+```tsx
+import {
+    Button,
+    Message,
+    PencilCharacter,
+    TypingIndicator,
+} from 'bento-shad-ui/react';
+
+<Message
+    from="assistant"
+    name="Pip"
+    time="09:30"
+    avatar={<PencilCharacter character="pip" mood="happy" />}
+    actions={
+        <Button variant="ghost" size="xs">
+            Copy
+        </Button>
+    }
+>
+    March in Lisbon is mild by day and cool in the evening.
+</Message>
+<Message from="user" time="09:31" status="delivered">
+    Will it rain?
+</Message>
+<TypingIndicator label="Pip is typing" />;
+```
+
+Plain-text children keep their line breaks. Pass elements for paragraphs, lists or rendered Markdown. `streaming` shows a pulsing dot under text that is still arriving and sets `aria-busy`.
+
+## Examples
+
+### Delivery status
+
+`status` (`data-status` on `.bk-message-status`) shows where a sent message is: `sending` (a circle), `sent` (one tick), `delivered` (two), `read` (two in `--info`) or `failed` (a red “!”). Each has a text label for screen readers, so the ticks aren't the only signal.
+
+```html
+<div
+    class="bk-stack"
+    style="--gap: 6px; font-size: 13px"
+>
+    <span class="bk-row">
+        Sending
+        <span
+            class="bk-message-status"
+            data-status="sending"
+        >
+            <span class="bk-sr-only">Sending</span>
+        </span>
+    </span>
+    <span class="bk-row">
+        Sent
+        <span
+            class="bk-message-status"
+            data-status="sent"
+        >
+            <span class="bk-sr-only">Sent</span>
+        </span>
+    </span>
+    <span class="bk-row">
+        Delivered
+        <span
+            class="bk-message-status"
+            data-status="delivered"
+        >
+            <span class="bk-sr-only">Delivered</span>
+        </span>
+    </span>
+    <span class="bk-row">
+        Read
+        <span
+            class="bk-message-status"
+            data-status="read"
+        >
+            <span class="bk-sr-only">Read</span>
+        </span>
+    </span>
+    <span class="bk-row">
+        Not sent
+        <span
+            class="bk-message-status"
+            data-status="failed"
+        >
+            <span class="bk-sr-only">Not sent</span>
+        </span>
+    </span>
+</div>
+```
+
+When a message fails, say so in words near it as well, with a way to retry.
+
+### Reply, divider and notice
+
+```html
+<div
+    class="bk-chat"
+    style="width: 100%; max-width: 460px"
+>
+    <div class="bk-chat-divider"><span>Today</span></div>
+    <p class="bk-chat-notice">Kofi joined the trip</p>
+    <div
+        class="bk-message"
+        data-from="user"
+    >
+        <div class="bk-message-body">
+            <div class="bk-message-content">
+                <blockquote class="bk-message-quote">
+                    <a href="#">
+                        <span class="bk-message-quote-name">Kofi</span>
+                        <span class="bk-message-quote-text">
+                            Can someone send me the flat's address?
+                        </span>
+                    </a>
+                </blockquote>
+                <p>Rua dos Remédios 12, third floor.</p>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+```tsx
+
+<ChatDivider>Today</ChatDivider>
+<ChatNotice>Kofi joined the trip</ChatNotice>
+<Message from="user">
+    <MessageQuote name="Kofi" href="#message-41">
+        Can someone send me the flat's address?
+    </MessageQuote>
+    <p>Rua dos Remédios 12, third floor.</p>
+</Message>
+```
+
+The quote is cut to two lines. With `href`, it links to the original message.
+
+## API
+
+<!-- props: MessageProps -->
+
+<!-- props: MessageQuoteProps -->
+
+<!-- props: TypingIndicatorProps -->
+
+`ChatDivider` and `ChatNotice` take the attributes of a `<div>` and a `<p>`.
+
+## Accessibility
+
+- Give messages from others a `name`, so screen readers say who wrote them. An avatar, whether a photo or a character, is decorative.
+- The delivery status is read as text ("Delivered"). The ticks themselves are hidden from screen readers.
+- While a message streams, `aria-busy` asks screen readers to wait for the finished text. Support for this varies.
+- The typing indicator is a `role="status"` with text; its dots are hidden from screen readers.
+
+<!-- docs/components/message-attachments.md -->
+
+# Message attachments
+
+> Photos, files, audio and places inside a message.
+
+```html
+<div
+    class="bk-chat"
+    style="width: 100%; max-width: 520px; margin-inline: auto"
+>
+    <div
+        class="bk-message"
+        data-from="assistant"
+    >
+        <span class="bk-message-avatar"><span class="bk-avatar">ZH</span></span>
+        <div class="bk-message-body">
+            <div class="bk-message-meta">
+                <span class="bk-message-name">Zara</span>
+            </div>
+            <div class="bk-message-content">
+                <p>Tickets and the meeting point for tomorrow:</p>
+                <a
+                    class="bk-message-file"
+                    href="#"
+                    download
+                >
+                    <span
+                        class="bk-message-file-kind"
+                        aria-hidden="true"
+                    >
+                        PDF
+                    </span>
+                    <span class="bk-message-file-text">
+                        <span class="bk-message-file-name">
+                            tram-28-tickets.pdf
+                        </span>
+                        <span class="bk-message-file-meta">96 KB</span>
+                    </span>
+                </a>
+                <a
+                    class="bk-message-location"
+                    href="#"
+                >
+                    <span
+                        class="bk-message-location-pin"
+                        aria-hidden="true"
+                    ></span>
+                    <span class="bk-message-file-text">
+                        <span class="bk-message-file-name">Martim Moniz</span>
+                        <span class="bk-message-file-meta">
+                            Tram stop, Lisbon
+                        </span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+Attachments go inside `.bk-message-content`, before or after text, and get space between them.
+
+## Usage
+
+```tsx
+import { Message, MessageFile, MessageLocation } from 'bento-shad-ui/react';
+
+<Message
+    from="assistant"
+    name="Zara"
+>
+    <p>Tickets and the meeting point for tomorrow:</p>
+    <MessageFile
+        name="tram-28-tickets.pdf"
+        href="/files/tickets.pdf"
+        size="96 KB"
+    />
+    <MessageLocation
+        name="Martim Moniz"
+        address="Tram stop, Lisbon"
+        href="https://www.openstreetmap.org/?mlat=38.7167&mlon=-9.1357"
+    />
+</Message>;
+```
+
+## Kinds
+
+| Kind | Markup | Notes |
+|---|---|---|
+| File | `a.bk-message-file[download]` | The type in the square comes from the extension, or `kind` in React |
+| Place | `a.bk-message-location` | A card linking to the map service you choose. No map is embedded, so nothing loads from a map provider until someone opens the link |
+| Photo | `figure.bk-message-image > img` | Rounded, up to 300px wide. In a user bubble, a photo on its own drops the bubble background |
+| Audio | `audio.bk-message-audio[controls]` | The browser's own player, so playback and keyboard controls work everywhere |
+
+### Photo and audio
+
+```html
+<figure class="bk-message-image">
+    <img
+        src="/photos/alfama.jpg"
+        alt="Washing lines over a narrow street in Alfama"
+        width="1200"
+        height="900"
+    />
+    <figcaption>Our street</figcaption>
+</figure>
+
+<audio
+    class="bk-message-audio"
+    controls
+    src="/voice/note-12.m4a"
+></audio>
+```
+
+Set `width` and `height` on photos so the log doesn't jump when they load. For video, use `<video controls>` inside a `.bk-message-image` figure.
+
+## API
+
+<!-- props: MessageFileProps -->
+
+<!-- props: MessageLocationProps -->
+
+## Accessibility
+
+- Photos need `alt` text that says what matters in the picture. A caption doesn't replace it.
+- The file link is announced with its name and size. The type square is hidden from screen readers because the name already includes it.
+- Give voice notes a text alternative where you can, such as a transcript in the message.
+
+<!-- docs/components/prompt-input.md -->
+
+# Prompt input
+
+> The box for writing a message. Enter sends, Shift+Enter adds a line, and it grows with the text.
+
+```html
+<form
+    class="bk-prompt"
+    style="width: 100%; max-width: 480px"
+    data-prompt-demo
+>
+    <div class="bk-prompt-attachments">
+        <span class="bk-chip">
+            alfama-flat.pdf
+            <button
+                class="bk-chip-remove"
+                type="button"
+                aria-label="Remove alfama-flat.pdf"
+            ></button>
+        </span>
+    </div>
+    <textarea
+        class="bk-prompt-input"
+        rows="1"
+        aria-label="Message"
+        placeholder="Write a message"
+    ></textarea>
+    <div class="bk-prompt-footer">
+        <button
+            class="bk-button"
+            data-variant="ghost"
+            data-size="icon-sm"
+            type="button"
+            aria-label="Attach a file"
+        >
+            <svg
+                class="bk-icon"
+                aria-hidden="true"
+            >
+                <use href="#i-plus" />
+            </svg>
+        </button>
+        <button
+            class="bk-button bk-prompt-send"
+            data-size="icon-sm"
+            type="submit"
+            aria-label="Send"
+        >
+            <svg
+                class="bk-icon"
+                aria-hidden="true"
+            >
+                <use href="#i-arrow-right" />
+            </svg>
+        </button>
+    </div>
+</form>
+```
+
+```js
+document
+    .querySelector('[data-prompt-demo]')
+    .addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = event.currentTarget.querySelector('textarea');
+        if (!input.value.trim()) return;
+        window.BentoUI.toast({
+            title: 'Sent',
+            description: input.value.trim(),
+        });
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+    });
+```
+
+It is a `<form>`, so it submits the usual way and works with your own submit handling. Enter while composing Japanese or Chinese text confirms the characters instead of sending.
+
+## Usage
+
+```tsx
+import { Button, PromptInput } from 'bento-shad-ui/react';
+
+<PromptInput
+    placeholder="Write a message"
+    onSubmit={(text) => send(text)}
+    loading={replying}
+    onStop={stop}
+    attachments={files.map((f) => (
+        <span
+            key={f.name}
+            className="bk-chip"
+        >
+            {f.name}
+            <button
+                type="button"
+                className="bk-chip-remove"
+                aria-label={`Remove ${f.name}`}
+                onClick={() => remove(f)}
+            />
+        </span>
+    ))}
+    actions={
+        <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Attach a file"
+        >
+            <Paperclip />
+        </Button>
+    }
+/>;
+```
+
+`onSubmit` gets the trimmed text, and an uncontrolled field is then cleared. With `loading`, the send button becomes a Stop button that calls `onStop`.
+
+### HTML
+
+Use the classes above. The script makes Enter submit the form (Shift+Enter adds a line), and grows the field in browsers without CSS `field-sizing`.
+
+## API
+
+<!-- props: PromptInputProps -->
+
+## Accessibility
+
+- The field needs a name: `label` in React (default "Message"), `aria-label` in HTML.
+- The send, stop and attach buttons are icon buttons with names you can translate.
+- The field grows up to 200px and then scrolls, so the send button stays in view.
 
 <!-- docs/components/bento-grid.md -->
 
@@ -6302,222 +7116,6 @@ For line, area or stacked charts, use a chart library (Recharts, Chart.js) with 
 
 - Charts render as `role="img"` with a text summary. Keep the summary specific: the values, not "a chart".
 - Don't rely on colour alone to tell series apart; label them in a legend or in text.
-
-<!-- docs/components/chat.md -->
-
-# Chat
-
-> A conversation log, messages, a typing indicator and a prompt box, for assistants and support chats.
-
-```html
-<div
-    class="bk-stack"
-    style="--gap: 12px; max-width: 520px; margin-inline: auto; width: 100%"
->
-    <div
-        class="bk-chat"
-        role="log"
-        aria-label="Conversation with Pip"
-        style="max-height: 320px"
-        data-chat-demo
-    >
-        <div
-            class="bk-message"
-            data-from="user"
-        >
-            <div class="bk-message-body">
-                <div class="bk-message-content">
-                    <p>
-                        What should I pack for Lisbon in March?
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div
-            class="bk-message"
-            data-from="assistant"
-        >
-            <span class="bk-message-avatar">
-                <span
-                    class="bk-illustration"
-                    data-bk-character="pip"
-                    data-mood="happy"
-                ></span>
-            </span>
-            <div class="bk-message-body">
-                <div class="bk-message-meta">
-                    <span class="bk-message-name">Pip</span>
-                    <span>09:30</span>
-                </div>
-                <div class="bk-message-content">
-                    <p>
-                        Layers. March in Lisbon is mild by day and cool in the
-                        evening:
-                    </p>
-                    <ul>
-                        <li>a light jacket</li>
-                        <li>shoes with grip, for the polished stone streets</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-    <form
-        class="bk-prompt"
-        data-chat-demo-form
-    >
-        <textarea
-            class="bk-prompt-input"
-            rows="1"
-            aria-label="Message"
-            placeholder="Ask about your trip"
-        ></textarea>
-        <div class="bk-prompt-footer">
-            <button
-                class="bk-button bk-prompt-send"
-                data-size="icon-sm"
-                type="submit"
-                aria-label="Send"
-            >
-                <svg
-                    class="bk-icon"
-                    aria-hidden="true"
-                >
-                    <use href="#i-arrow-right" />
-                </svg>
-            </button>
-        </div>
-    </form>
-</div>
-```
-
-```js
-const log = document.querySelector('[data-chat-demo]');
-document
-    .querySelector('[data-chat-demo-form]')
-    .addEventListener('submit', (event) => {
-        event.preventDefault();
-        const input = event.currentTarget.querySelector('textarea');
-        const text = input.value.trim();
-        if (!text) return;
-        const message = document.createElement('div');
-        message.className = 'bk-message';
-        message.dataset.from = 'user';
-        message.innerHTML =
-            '<div class="bk-message-body"><div class="bk-message-content"><p class="bk-message-text"></p></div></div>';
-        message.querySelector('p').textContent = text;
-        log.append(message);
-        input.value = '';
-        input.dispatchEvent(new Event('input'));
-    });
-```
-
-Type a message and press Enter: the script above adds it to the log, and the log stays scrolled to the bottom. Shift+Enter adds a line. There's no model behind this preview, so connect your own.
-
-## Usage
-
-```tsx
-import {
-    ChatLog,
-    Message,
-    PencilCharacter,
-    PromptInput,
-    TypingIndicator,
-} from 'bento-shad-ui/react';
-
-<ChatLog label="Conversation with Pip">
-    {messages.map((m) => (
-        <Message
-            key={m.id}
-            from={m.role}
-            name={m.role === 'assistant' ? 'Pip' : undefined}
-            avatar={
-                m.role === 'assistant' ? (
-                    <PencilCharacter character="pip" mood="happy" />
-                ) : undefined
-            }
-            streaming={m.streaming}
-        >
-            {m.text}
-        </Message>
-    ))}
-    {waiting ? <TypingIndicator label="Pip is typing" /> : null}
-</ChatLog>
-<PromptInput
-    placeholder="Ask about your trip"
-    onSubmit={(text) => send(text)}
-    loading={replying}
-    onStop={stop}
-/>
-;
-```
-
-- **ChatLog** keeps to the bottom as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again. Give it a height (or put it in a flex column) so it scrolls.
-- **Message**: user messages are bubbles on the right, assistant messages plain text on the left. Plain-text children keep their line breaks. Pass elements for paragraphs, lists or rendered Markdown. `streaming` shows a pulsing dot and sets `aria-busy`.
-- **PromptInput** is a `<form>`. Enter sends and Shift+Enter adds a line; Enter while composing Japanese or Chinese text doesn't send. The field grows up to 200px. With `loading`, the send button becomes Stop.
-
-### HTML
-
-The classes are the same. Load the script and a `.bk-chat` follows new content, and Enter in a `.bk-prompt-input` submits its form. Your code adds the messages.
-
-## Examples
-
-### Streaming, attachments and actions
-
-```tsx
-
-<Message
-    from="assistant"
-    name="Pip"
-    streaming
-    actions={
-        <Button variant="ghost" size="xs">
-            Copy
-        </Button>
-    }
->
-    {partialText}
-</Message>
-
-<PromptInput
-    onSubmit={send}
-    attachments={files.map((f) => (
-        <span key={f.name} className="bk-chip">
-            {f.name}
-            <button
-                type="button"
-                className="bk-chip-remove"
-                aria-label={`Remove ${f.name}`}
-                onClick={() => remove(f)}
-            />
-        </span>
-    ))}
-    actions={
-        <Button variant="ghost" size="icon-sm" aria-label="Attach a file">
-            <Paperclip />
-        </Button>
-    }
-/>
-```
-
-Show actions such as Copy once a message has finished streaming.
-
-## API
-
-<!-- props: ChatLogProps -->
-
-<!-- props: MessageProps -->
-
-<!-- props: PromptInputProps -->
-
-<!-- props: TypingIndicatorProps -->
-
-## Accessibility
-
-- The log has `role="log"`, so screen readers announce new messages. While a message streams, `aria-busy` asks them to wait for the finished text instead of reading every fragment. How well that is honoured varies between screen readers.
-- Name the log (`label`) and the prompt field (`label`, default "Message"). The send and stop buttons have names you can translate.
-- Give assistant messages a `name` so they are announced with who said them. A character avatar is decorative.
-- The typing indicator is a `role="status"` with text for screen readers; its dots are hidden from them.
 
 <!-- docs/components/data-list.md -->
 

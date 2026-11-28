@@ -2362,19 +2362,21 @@ var LineChart = React15.forwardRef(function LineChart2({ label, labels, series, 
 // src/react/chat.tsx
 import * as React16 from "react";
 import { autoGrow, followChat, isSendKey } from "./index.js";
-import { jsx as jsx15, jsxs as jsxs15 } from "react/jsx-runtime";
+import { Fragment as Fragment9, jsx as jsx15, jsxs as jsxs15 } from "react/jsx-runtime";
 var ChatLog = React16.forwardRef(function ChatLog2({ label, className, ...props }, ref) {
   const own = React16.useRef(null);
   React16.useEffect(() => own.current ? followChat(own.current) : void 0, []);
   return /* @__PURE__ */ jsx15("div", { ref: composeRefs(own, ref), role: "log", "aria-label": label, className: cx("bk-chat", className), "data-bk-react": "", ...props });
 });
-var Message = React16.forwardRef(function Message2({ from, name, avatar, time, actions, streaming, className, children, ...props }, ref) {
+var STATUS_LABEL = { sending: "Sending", sent: "Sent", delivered: "Delivered", read: "Read", failed: "Not sent" };
+var Message = React16.forwardRef(function Message2({ from, name, avatar, time, actions, streaming, status, className, children, ...props }, ref) {
   return /* @__PURE__ */ jsxs15("div", { ref, className: cx("bk-message", className), "data-from": from, "data-streaming": flag(streaming), "aria-busy": streaming || void 0, ...props, children: [
     avatar ? /* @__PURE__ */ jsx15("span", { className: "bk-message-avatar", children: avatar }) : null,
     /* @__PURE__ */ jsxs15("div", { className: "bk-message-body", children: [
-      name || time ? /* @__PURE__ */ jsxs15("div", { className: "bk-message-meta", children: [
+      name || time || status ? /* @__PURE__ */ jsxs15("div", { className: "bk-message-meta", children: [
         name ? /* @__PURE__ */ jsx15("span", { className: "bk-message-name", children: name }) : null,
-        time ? /* @__PURE__ */ jsx15("span", { children: time }) : null
+        time ? /* @__PURE__ */ jsx15("span", { children: time }) : null,
+        status ? /* @__PURE__ */ jsx15("span", { className: "bk-message-status", "data-status": status, children: /* @__PURE__ */ jsx15("span", { className: "bk-sr-only", children: STATUS_LABEL[status] }) }) : null
       ] }) : null,
       /* @__PURE__ */ jsx15("div", { className: "bk-message-content", children: typeof children === "string" ? /* @__PURE__ */ jsx15("p", { className: "bk-message-text", children }) : children }),
       actions ? /* @__PURE__ */ jsx15("div", { className: "bk-message-actions", children: actions }) : null
@@ -2457,6 +2459,66 @@ var PromptInput = React16.forwardRef(function PromptInput2({
       ]
     }
   );
+});
+var MessageQuote = React16.forwardRef(function MessageQuote2({ name, href, className, children, ...props }, ref) {
+  const inner = /* @__PURE__ */ jsxs15(Fragment9, { children: [
+    /* @__PURE__ */ jsx15("span", { className: "bk-message-quote-name", children: name }),
+    /* @__PURE__ */ jsx15("span", { className: "bk-message-quote-text", children })
+  ] });
+  return /* @__PURE__ */ jsx15("blockquote", { ref, className: cx("bk-message-quote", className), ...props, children: href ? /* @__PURE__ */ jsx15("a", { href, children: inner }) : inner });
+});
+var ChatDivider = React16.forwardRef(function ChatDivider2({ className, children, ...props }, ref) {
+  return /* @__PURE__ */ jsx15("div", { ref, className: cx("bk-chat-divider", className), ...props, children: /* @__PURE__ */ jsx15("span", { children }) });
+});
+var ChatNotice = React16.forwardRef(function ChatNotice2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx15("p", { ref, className: cx("bk-chat-notice", className), ...props });
+});
+var MessageFile = React16.forwardRef(function MessageFile2({ name, href, size, kind, className, ...props }, ref) {
+  const ext = kind ?? (name.includes(".") ? name.split(".").pop() ?? "" : "");
+  return /* @__PURE__ */ jsxs15("a", { ref, href, download: true, className: cx("bk-message-file", className), ...props, children: [
+    /* @__PURE__ */ jsx15("span", { className: "bk-message-file-kind", "aria-hidden": "true", children: ext.slice(0, 4).toUpperCase() }),
+    /* @__PURE__ */ jsxs15("span", { className: "bk-message-file-text", children: [
+      /* @__PURE__ */ jsx15("span", { className: "bk-message-file-name", children: name }),
+      size ? /* @__PURE__ */ jsx15("span", { className: "bk-message-file-meta", children: size }) : null
+    ] })
+  ] });
+});
+var MessageLocation = React16.forwardRef(function MessageLocation2({ name, address, href, className, ...props }, ref) {
+  return /* @__PURE__ */ jsxs15("a", { ref, href, className: cx("bk-message-location", className), ...props, children: [
+    /* @__PURE__ */ jsx15("span", { className: "bk-message-location-pin", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsxs15("span", { className: "bk-message-file-text", children: [
+      /* @__PURE__ */ jsx15("span", { className: "bk-message-file-name", children: name }),
+      address ? /* @__PURE__ */ jsx15("span", { className: "bk-message-file-meta", children: address }) : null
+    ] })
+  ] });
+});
+var ConversationList = React16.forwardRef(function ConversationList2({ label, className, ...props }, ref) {
+  return /* @__PURE__ */ jsx15("ul", { ref, "aria-label": label, className: cx("bk-conversations", className), ...props });
+});
+var ConversationItem = React16.forwardRef(function ConversationItem2({ name, avatar, preview, time, unread, active, href, unreadLabel = "unread messages", className, ...props }, ref) {
+  const inner = /* @__PURE__ */ jsxs15(Fragment9, { children: [
+    avatar,
+    /* @__PURE__ */ jsxs15("span", { className: "bk-conversation-text", children: [
+      /* @__PURE__ */ jsx15("span", { className: "bk-conversation-name", children: name }),
+      preview ? /* @__PURE__ */ jsx15("span", { className: "bk-conversation-preview", children: preview }) : null
+    ] }),
+    time || unread ? /* @__PURE__ */ jsxs15("span", { className: "bk-conversation-meta", children: [
+      time ? /* @__PURE__ */ jsx15("span", { children: time }) : null,
+      unread ? /* @__PURE__ */ jsxs15("span", { className: "bk-conversation-unread", children: [
+        unread,
+        /* @__PURE__ */ jsxs15("span", { className: "bk-sr-only", children: [
+          " ",
+          unreadLabel
+        ] })
+      ] }) : null
+    ] }) : null
+  ] });
+  const shared = {
+    className: cx("bk-conversation", className),
+    "data-unread": flag(!!unread),
+    "aria-current": active ? "page" : void 0
+  };
+  return /* @__PURE__ */ jsx15("li", { children: href ? /* @__PURE__ */ jsx15("a", { ref, href, ...shared, ...props, children: inner }) : /* @__PURE__ */ jsx15("button", { ref, type: "button", ...shared, ...props, children: inner }) });
 });
 
 // src/react/theme.tsx
@@ -2557,12 +2619,16 @@ export {
   CardFooter,
   CardHeader,
   CardTitle,
+  ChatDivider,
   ChatLog,
+  ChatNotice,
   Checkbox,
   ChoiceCard,
   Combobox,
   Command,
   CommandDialog,
+  ConversationItem,
+  ConversationList,
   DataList,
   DataListItem,
   DatePicker,
@@ -2590,6 +2656,9 @@ export {
   Masonry,
   Media,
   Message,
+  MessageFile,
+  MessageLocation,
+  MessageQuote,
   Meter,
   Navbar,
   NavbarActions,

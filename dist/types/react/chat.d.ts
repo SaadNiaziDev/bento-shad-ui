@@ -21,7 +21,10 @@ export interface MessageProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
     actions?: React.ReactNode;
     /** The text is still arriving: shows a pulsing dot and sets `aria-busy`. */
     streaming?: boolean;
+    /** Delivery state of a sent message, shown after the time as ticks with a text label for screen readers. */
+    status?: MessageStatus;
 }
+export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
 /** One message in a `ChatLog`. Children are the content: plain text (line breaks kept), or paragraphs, lists and code. */
 export declare const Message: React.ForwardRefExoticComponent<MessageProps & React.RefAttributes<HTMLDivElement>>;
 export interface TypingIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -63,3 +66,63 @@ export interface PromptInputProps extends Omit<React.FormHTMLAttributes<HTMLForm
  * It is a `<form>`, so it also works with your own submit handling. The ref points at the textarea.
  */
 export declare const PromptInput: React.ForwardRefExoticComponent<PromptInputProps & React.RefAttributes<HTMLTextAreaElement>>;
+export interface MessageQuoteProps extends React.BlockquoteHTMLAttributes<HTMLQuoteElement> {
+    /** Who wrote the quoted message. */
+    name: React.ReactNode;
+    /** Link to the quoted message, e.g. `#message-42`, so it can be jumped to. */
+    href?: string;
+}
+/** The message being replied to, shown at the top of a reply. Children are a short excerpt. */
+export declare const MessageQuote: React.ForwardRefExoticComponent<MessageQuoteProps & React.RefAttributes<HTMLQuoteElement>>;
+/** A line with a label across the log, for dates such as "Today". */
+export declare const ChatDivider: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>>;
+/** A centred note about the conversation itself, such as "Mira joined the trip". */
+export declare const ChatNotice: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLParagraphElement> & React.RefAttributes<HTMLParagraphElement>>;
+export interface MessageFileProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+    /** File name, e.g. "itinerary.pdf". */
+    name: string;
+    /** Where the file is. Also the download link. */
+    href: string;
+    /** Size as shown, e.g. "240 KB". */
+    size?: string;
+    /** Short type in the icon, e.g. "PDF". Default: the file extension. */
+    kind?: string;
+}
+/** A file in a message, as a download link with its type, name and size. */
+export declare const MessageFile: React.ForwardRefExoticComponent<MessageFileProps & React.RefAttributes<HTMLAnchorElement>>;
+export interface MessageLocationProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+    /** Name of the place. */
+    name: string;
+    /** Address or area under the name. */
+    address?: string;
+    /** Link to the place on a map service of your choice. */
+    href: string;
+}
+/** A place in a message, as a card linking to a map. No map is embedded, so nothing loads from a map service until the link is opened. */
+export declare const MessageLocation: React.ForwardRefExoticComponent<MessageLocationProps & React.RefAttributes<HTMLAnchorElement>>;
+export interface ConversationListProps extends React.HTMLAttributes<HTMLUListElement> {
+    /** Accessible name, e.g. "Conversations". */
+    label: string;
+}
+/** A list of conversations to choose from, usually beside the chat. */
+export declare const ConversationList: React.ForwardRefExoticComponent<ConversationListProps & React.RefAttributes<HTMLUListElement>>;
+export interface ConversationItemProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+    /** Who or what the conversation is with. */
+    name: React.ReactNode;
+    /** Picture before the name, e.g. an `Avatar`. */
+    avatar?: React.ReactNode;
+    /** The last message, shortened to one line. */
+    preview?: React.ReactNode;
+    /** When the last message arrived, as shown. */
+    time?: React.ReactNode;
+    /** Number of unread messages. 0 or missing shows no badge. */
+    unread?: number;
+    /** The conversation currently open: sets `aria-current="page"`. */
+    active?: boolean;
+    /** Renders a link to this conversation. Without it the item is a button. */
+    href?: string;
+    /** Read after the unread count, e.g. "unread messages". */
+    unreadLabel?: string;
+}
+/** One conversation in a `ConversationList`: a link (with `href`) or a button. */
+export declare const ConversationItem: React.ForwardRefExoticComponent<ConversationItemProps & React.RefAttributes<HTMLElement>>;

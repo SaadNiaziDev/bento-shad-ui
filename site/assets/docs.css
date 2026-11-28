@@ -83,9 +83,8 @@ body { margin: 0; min-height: 100vh; }
 .doc-prose li:not([class^="bk-"], .doc-example-preview *) + li:not([class^="bk-"], .doc-example-preview *) { margin-top: 6px; }
 .doc-prose li::marker { color: var(--muted-foreground); }
 .doc-prose hr { margin: 36px 0; border: 0; border-top: 1px solid var(--border); }
-.doc-prose a { color: var(--foreground); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in oklch, var(--brand) 55%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.doc-prose a:hover { text-decoration-color: var(--brand); }
-.doc-prose a.bk-button { text-decoration: none; }
+.doc-prose a:not([class*="bk-"]) { color: var(--foreground); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in oklch, var(--brand) 55%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.doc-prose a:not([class*="bk-"]):hover { text-decoration-color: var(--brand); }
 .doc-prose .bk-code { font-size: 0.86em; }
 .doc-prose strong { font-weight: 700; }
 .doc-prose > .bk-table-wrap, .doc-prose .doc-props { margin: 18px 0; padding: 4px 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }

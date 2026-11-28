@@ -36,6 +36,7 @@ const TEXT = [
   ['accent-foreground', 'accent'],
   ['muted-foreground', 'accent'],
   ['muted-foreground', 'popover'],
+  ['muted-foreground', 'secondary'], // conversation preview on the open conversation
   ['destructive-foreground', 'destructive'],
   ['destructive', 'card'],
   ['destructive', 'background'],
@@ -58,6 +59,8 @@ const TEXT = [
 const UI = [
   ['warning', 'card'],       // filled rating stars
   ['warning', 'background'],
+  ['info', 'background'],    // read ticks
+  ['info', 'card'],
   ['input', 'card'],
   ['input', 'background'],
   ['ring', 'card'],

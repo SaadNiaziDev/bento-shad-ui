@@ -1,58 +1,84 @@
 ---
 title: Chat
-description: A conversation log, messages, a typing indicator and a prompt box, for assistants and support chats.
-group: Data display
+description: The chat parts together, and the log that holds a conversation and stays at its latest message.
+group: Chat
 ---
 
 ```html preview full
 <div
     class="bk-stack"
-    style="--gap: 12px; max-width: 520px; margin-inline: auto; width: 100%"
+    style="--gap: 12px; max-width: 540px; margin-inline: auto; width: 100%"
 >
     <div
         class="bk-chat"
         role="log"
-        aria-label="Conversation with Pip"
-        style="max-height: 320px"
+        aria-label="Trip chat with Mira"
+        style="max-height: 380px"
         data-chat-demo
     >
-        <div
-            class="bk-message"
-            data-from="user"
-        >
-            <div class="bk-message-body">
-                <div class="bk-message-content">
-                    <p>
-                        What should I pack for Lisbon in March?
-                    </p>
-                </div>
-            </div>
-        </div>
+        <div class="bk-chat-divider"><span>Yesterday</span></div>
+        <p class="bk-chat-notice">Mira created the trip “Lisbon in March”</p>
         <div
             class="bk-message"
             data-from="assistant"
         >
             <span class="bk-message-avatar">
-                <span
-                    class="bk-illustration"
-                    data-bk-character="pip"
-                    data-mood="happy"
-                ></span>
+                <span class="bk-avatar">MO</span>
             </span>
             <div class="bk-message-body">
                 <div class="bk-message-meta">
-                    <span class="bk-message-name">Pip</span>
-                    <span>09:30</span>
+                    <span class="bk-message-name">Mira</span>
+                    <span>18:02</span>
                 </div>
                 <div class="bk-message-content">
+                    <p>Booked the flat in Alfama. Here's the confirmation:</p>
+                    <a
+                        class="bk-message-file"
+                        href="#"
+                        download
+                    >
+                        <span
+                            class="bk-message-file-kind"
+                            aria-hidden="true"
+                        >
+                            PDF
+                        </span>
+                        <span class="bk-message-file-text">
+                            <span class="bk-message-file-name">
+                                alfama-flat.pdf
+                            </span>
+                            <span class="bk-message-file-meta">184 KB</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="bk-chat-divider"><span>Today</span></div>
+        <div
+            class="bk-message"
+            data-from="user"
+        >
+            <div class="bk-message-body">
+                <div class="bk-message-meta">
+                    <span>09:14</span>
+                    <span
+                        class="bk-message-status"
+                        data-status="read"
+                    >
+                        <span class="bk-sr-only">Read</span>
+                    </span>
+                </div>
+                <div class="bk-message-content">
+                    <blockquote class="bk-message-quote">
+                        <span class="bk-message-quote-name">Mira</span>
+                        <span class="bk-message-quote-text">
+                            Booked the flat in Alfama.
+                        </span>
+                    </blockquote>
                     <p>
-                        Layers. March in Lisbon is mild by day and cool in the
-                        evening:
+                        Great, it's close to the tram. I'll sort the airport
+                        transfer.
                     </p>
-                    <ul>
-                        <li>a light jacket</li>
-                        <li>shoes with grip, for the polished stone streets</li>
-                    </ul>
                 </div>
             </div>
         </div>
@@ -65,7 +91,7 @@ group: Data display
             class="bk-prompt-input"
             rows="1"
             aria-label="Message"
-            placeholder="Ask about your trip"
+            placeholder="Write a message"
         ></textarea>
         <div class="bk-prompt-footer">
             <button
@@ -107,109 +133,58 @@ document
     });
 ```
 
-Type a message and press Enter: the script above adds it to the log, and the log stays scrolled to the bottom. Shift+Enter adds a line. There's no model behind this preview, so connect your own.
+Type a message and press Enter: the script above adds it to the log, and the log stays at the bottom. There's nothing behind this preview, so connect your own messages.
+
+## The parts
+
+| Part | Page |
+|---|---|
+| The scrolling log | this page |
+| Messages, reply quotes, delivery status, dividers, notices and the typing indicator | [Message](message.md) |
+| Photos, files, audio and places in a message | [Message attachments](message-attachments.md) |
+| The box to write in | [Prompt input](prompt-input.md) |
+| The list of conversations beside the chat | [Conversation list](conversation-list.md) |
+
+The same parts suit a chat with an assistant (plain-text replies, a pencil character as its avatar) and a chat between people (bubbles, names, delivery status).
 
 ## Usage
 
 ```tsx
 import {
+    ChatDivider,
     ChatLog,
     Message,
-    PencilCharacter,
     PromptInput,
-    TypingIndicator,
 } from 'bento-shad-ui/react';
 
-<ChatLog label="Conversation with Pip">
+<ChatLog label="Trip chat with Mira">
+    <ChatDivider>Today</ChatDivider>
     {messages.map((m) => (
         <Message
             key={m.id}
-            from={m.role}
-            name={m.role === 'assistant' ? 'Pip' : undefined}
-            avatar={
-                m.role === 'assistant' ? (
-                    <PencilCharacter character="pip" mood="happy" />
-                ) : undefined
-            }
-            streaming={m.streaming}
+            from={m.mine ? 'user' : 'assistant'}
+            name={m.mine ? undefined : m.author}
+            time={m.time}
+            status={m.mine ? m.status : undefined}
         >
             {m.text}
         </Message>
     ))}
-    {waiting ? <TypingIndicator label="Pip is typing" /> : null}
 </ChatLog>
-<PromptInput
-    placeholder="Ask about your trip"
-    onSubmit={(text) => send(text)}
-    loading={replying}
-    onStop={stop}
-/>
-;
+<PromptInput onSubmit={send} />;
 ```
 
-- **ChatLog** keeps to the bottom as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again. Give it a height (or put it in a flex column) so it scrolls.
-- **Message**: user messages are bubbles on the right, assistant messages plain text on the left. Plain-text children keep their line breaks. Pass elements for paragraphs, lists or rendered Markdown. `streaming` shows a pulsing dot and sets `aria-busy`.
-- **PromptInput** is a `<form>`. Enter sends and Shift+Enter adds a line; Enter while composing Japanese or Chinese text doesn't send. The field grows up to 200px. With `loading`, the send button becomes Stop.
+`ChatLog` keeps to the latest message as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again. Give it a height, or make it the growing child of a flex column, so it scrolls.
 
 ### HTML
 
-The classes are the same. Load the script and a `.bk-chat` follows new content, and Enter in a `.bk-prompt-input` submits its form. Your code adds the messages.
-
-## Examples
-
-### Streaming, attachments and actions
-
-```tsx
-
-<Message
-    from="assistant"
-    name="Pip"
-    streaming
-    actions={
-        <Button variant="ghost" size="xs">
-            Copy
-        </Button>
-    }
->
-    {partialText}
-</Message>
-
-<PromptInput
-    onSubmit={send}
-    attachments={files.map((f) => (
-        <span key={f.name} className="bk-chip">
-            {f.name}
-            <button
-                type="button"
-                className="bk-chip-remove"
-                aria-label={`Remove ${f.name}`}
-                onClick={() => remove(f)}
-            />
-        </span>
-    ))}
-    actions={
-        <Button variant="ghost" size="icon-sm" aria-label="Attach a file">
-            <Paperclip />
-        </Button>
-    }
-/>
-```
-
-Show actions such as Copy once a message has finished streaming.
+The classes are the same. Load the script, and a `.bk-chat` follows new content while the reader is at the bottom. Your code adds the messages.
 
 ## API
 
 <!-- props: ChatLogProps -->
 
-<!-- props: MessageProps -->
-
-<!-- props: PromptInputProps -->
-
-<!-- props: TypingIndicatorProps -->
-
 ## Accessibility
 
-- The log has `role="log"`, so screen readers announce new messages. While a message streams, `aria-busy` asks them to wait for the finished text instead of reading every fragment. How well that is honoured varies between screen readers.
-- Name the log (`label`) and the prompt field (`label`, default "Message"). The send and stop buttons have names you can translate.
-- Give assistant messages a `name` so they are announced with who said them. A character avatar is decorative.
-- The typing indicator is a `role="status"` with text for screen readers; its dots are hidden from them.
+- The log has `role="log"`, so screen readers announce new messages. Give it a name with `label`.
+- Messages are announced in the order they're added. Keep the newest at the end of the log, not the start.

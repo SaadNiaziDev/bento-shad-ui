@@ -34,21 +34,32 @@ export interface MessageProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   actions?: React.ReactNode;
   /** The text is still arriving: shows a pulsing dot and sets `aria-busy`. */
   streaming?: boolean;
+  /** Delivery state of a sent message, shown after the time as ticks with a text label for screen readers. */
+  status?: MessageStatus;
 }
+
+export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
+
+const STATUS_LABEL: Record<MessageStatus, string> = { sending: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Not sent' };
 
 /** One message in a `ChatLog`. Children are the content: plain text (line breaks kept), or paragraphs, lists and code. */
 export const Message = React.forwardRef<HTMLDivElement, MessageProps>(function Message(
-  { from, name, avatar, time, actions, streaming, className, children, ...props },
+  { from, name, avatar, time, actions, streaming, status, className, children, ...props },
   ref,
 ) {
   return (
     <div ref={ref} className={cx('bk-message', className)} data-from={from} data-streaming={flag(streaming)} aria-busy={streaming || undefined} {...props}>
       {avatar ? <span className="bk-message-avatar">{avatar}</span> : null}
       <div className="bk-message-body">
-        {name || time ? (
+        {name || time || status ? (
           <div className="bk-message-meta">
             {name ? <span className="bk-message-name">{name}</span> : null}
             {time ? <span>{time}</span> : null}
+            {status ? (
+              <span className="bk-message-status" data-status={status}>
+                <span className="bk-sr-only">{STATUS_LABEL[status]}</span>
+              </span>
+            ) : null}
           </div>
         ) : null}
         <div className="bk-message-content">
@@ -200,5 +211,168 @@ export const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProp
         )}
       </div>
     </form>
+  );
+});
+
+/* ---------------------------------------------------------------- Reply quote, divider, notice */
+
+export interface MessageQuoteProps extends React.BlockquoteHTMLAttributes<HTMLQuoteElement> {
+  /** Who wrote the quoted message. */
+  name: React.ReactNode;
+  /** Link to the quoted message, e.g. `#message-42`, so it can be jumped to. */
+  href?: string;
+}
+
+/** The message being replied to, shown at the top of a reply. Children are a short excerpt. */
+export const MessageQuote = React.forwardRef<HTMLQuoteElement, MessageQuoteProps>(function MessageQuote({ name, href, className, children, ...props }, ref) {
+  const inner = (
+    <>
+      <span className="bk-message-quote-name">{name}</span>
+      <span className="bk-message-quote-text">{children}</span>
+    </>
+  );
+  return (
+    <blockquote ref={ref} className={cx('bk-message-quote', className)} {...props}>
+      {href ? <a href={href}>{inner}</a> : inner}
+    </blockquote>
+  );
+});
+
+/** A line with a label across the log, for dates such as "Today". */
+export const ChatDivider = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(function ChatDivider({ className, children, ...props }, ref) {
+  return (
+    <div ref={ref} className={cx('bk-chat-divider', className)} {...props}>
+      <span>{children}</span>
+    </div>
+  );
+});
+
+/** A centred note about the conversation itself, such as "Mira joined the trip". */
+export const ChatNotice = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(function ChatNotice({ className, ...props }, ref) {
+  return <p ref={ref} className={cx('bk-chat-notice', className)} {...props} />;
+});
+
+/* ---------------------------------------------------------------- Attachments */
+
+export interface MessageFileProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** File name, e.g. "itinerary.pdf". */
+  name: string;
+  /** Where the file is. Also the download link. */
+  href: string;
+  /** Size as shown, e.g. "240 KB". */
+  size?: string;
+  /** Short type in the icon, e.g. "PDF". Default: the file extension. */
+  kind?: string;
+}
+
+/** A file in a message, as a download link with its type, name and size. */
+export const MessageFile = React.forwardRef<HTMLAnchorElement, MessageFileProps>(function MessageFile({ name, href, size, kind, className, ...props }, ref) {
+  const ext = kind ?? (name.includes('.') ? name.split('.').pop() ?? '' : '');
+  return (
+    <a ref={ref} href={href} download className={cx('bk-message-file', className)} {...props}>
+      <span className="bk-message-file-kind" aria-hidden="true">{ext.slice(0, 4).toUpperCase()}</span>
+      <span className="bk-message-file-text">
+        <span className="bk-message-file-name">{name}</span>
+        {size ? <span className="bk-message-file-meta">{size}</span> : null}
+      </span>
+    </a>
+  );
+});
+
+export interface MessageLocationProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Name of the place. */
+  name: string;
+  /** Address or area under the name. */
+  address?: string;
+  /** Link to the place on a map service of your choice. */
+  href: string;
+}
+
+/** A place in a message, as a card linking to a map. No map is embedded, so nothing loads from a map service until the link is opened. */
+export const MessageLocation = React.forwardRef<HTMLAnchorElement, MessageLocationProps>(function MessageLocation({ name, address, href, className, ...props }, ref) {
+  return (
+    <a ref={ref} href={href} className={cx('bk-message-location', className)} {...props}>
+      <span className="bk-message-location-pin" aria-hidden="true" />
+      <span className="bk-message-file-text">
+        <span className="bk-message-file-name">{name}</span>
+        {address ? <span className="bk-message-file-meta">{address}</span> : null}
+      </span>
+    </a>
+  );
+});
+
+/* ---------------------------------------------------------------- Conversation list */
+
+export interface ConversationListProps extends React.HTMLAttributes<HTMLUListElement> {
+  /** Accessible name, e.g. "Conversations". */
+  label: string;
+}
+
+/** A list of conversations to choose from, usually beside the chat. */
+export const ConversationList = React.forwardRef<HTMLUListElement, ConversationListProps>(function ConversationList({ label, className, ...props }, ref) {
+  return <ul ref={ref} aria-label={label} className={cx('bk-conversations', className)} {...props} />;
+});
+
+export interface ConversationItemProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+  /** Who or what the conversation is with. */
+  name: React.ReactNode;
+  /** Picture before the name, e.g. an `Avatar`. */
+  avatar?: React.ReactNode;
+  /** The last message, shortened to one line. */
+  preview?: React.ReactNode;
+  /** When the last message arrived, as shown. */
+  time?: React.ReactNode;
+  /** Number of unread messages. 0 or missing shows no badge. */
+  unread?: number;
+  /** The conversation currently open: sets `aria-current="page"`. */
+  active?: boolean;
+  /** Renders a link to this conversation. Without it the item is a button. */
+  href?: string;
+  /** Read after the unread count, e.g. "unread messages". */
+  unreadLabel?: string;
+}
+
+/** One conversation in a `ConversationList`: a link (with `href`) or a button. */
+export const ConversationItem = React.forwardRef<HTMLElement, ConversationItemProps>(function ConversationItem(
+  { name, avatar, preview, time, unread, active, href, unreadLabel = 'unread messages', className, ...props },
+  ref,
+) {
+  const inner = (
+    <>
+      {avatar}
+      <span className="bk-conversation-text">
+        <span className="bk-conversation-name">{name}</span>
+        {preview ? <span className="bk-conversation-preview">{preview}</span> : null}
+      </span>
+      {time || unread ? (
+        <span className="bk-conversation-meta">
+          {time ? <span>{time}</span> : null}
+          {unread ? (
+            <span className="bk-conversation-unread">
+              {unread}
+              <span className="bk-sr-only"> {unreadLabel}</span>
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </>
+  );
+  const shared = {
+    className: cx('bk-conversation', className),
+    'data-unread': flag(!!unread),
+    'aria-current': active ? ('page' as const) : undefined,
+  };
+  return (
+    <li>
+      {href ? (
+        <a ref={ref as React.Ref<HTMLAnchorElement>} href={href} {...shared} {...(props as React.HTMLAttributes<HTMLAnchorElement>)}>
+          {inner}
+        </a>
+      ) : (
+        <button ref={ref as React.Ref<HTMLButtonElement>} type="button" {...shared} {...(props as React.HTMLAttributes<HTMLButtonElement>)}>
+          {inner}
+        </button>
+      )}
+    </li>
   );
 });

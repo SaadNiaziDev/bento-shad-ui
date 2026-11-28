@@ -54,7 +54,7 @@ Each `docs/components/<name>.md` starts with frontmatter:
 ---
 title: Button
 description: One sentence, shown under the title and in search.
-group: Actions   # Layout | Actions | Forms | Data display | Feedback | Overlays | Navigation
+group: Actions   # Layout | Actions | Forms | Data display | Chat | Feedback | Overlays | Navigation
 ---
 ```
 
