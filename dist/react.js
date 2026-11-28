@@ -633,7 +633,7 @@ var Alert = React5.forwardRef(function Alert2({ variant = "default", icon, title
       role: variant === "destructive" ? "alert" : "status",
       ...props,
       children: [
-        /* @__PURE__ */ jsx4("span", { className: "bk-alert-icon", "aria-hidden": "true", children: icon }),
+        icon ? /* @__PURE__ */ jsx4("span", { className: "bk-alert-icon", "aria-hidden": "true", children: icon }) : null,
         title ? /* @__PURE__ */ jsx4("div", { className: "bk-alert-title", children: title }) : null,
         children ? /* @__PURE__ */ jsx4("div", { className: "bk-alert-description", children }) : null,
         actions ? /* @__PURE__ */ jsx4("div", { className: "bk-alert-actions", children: actions }) : null

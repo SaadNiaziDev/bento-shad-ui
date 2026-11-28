@@ -343,3 +343,8 @@ test('Message from other people, grouping, and the chat window', () => {
   assert.equal(header, '<header class="bk-chat-header"><div class="bk-chat-header-text"><h2 class="bk-chat-header-title">Lisbon trip</h2><p class="bk-chat-header-subtitle">Mira, Kofi and you</p></div><div class="bk-chat-header-actions"><button>More</button></div></header>');
   assert.equal(html(h(UI.ChatWindow, { style: { height: 520 } })), '<section class="bk-chat-window" style="height:520px"></section>');
 });
+
+test('Alert renders no empty icon slot when there is no icon', () => {
+  assert.doesNotMatch(html(h(UI.Alert, { title: 'Go at your own pace' }, 'Come back any time.')), /bk-alert-icon/);
+  assert.match(html(h(UI.Alert, { title: 'Saved', icon: h('svg') })), /<span class="bk-alert-icon" aria-hidden="true"><svg>/);
+});

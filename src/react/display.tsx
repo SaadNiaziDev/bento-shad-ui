@@ -412,7 +412,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert
       role={variant === 'destructive' ? 'alert' : 'status'}
       {...props}
     >
-      <span className="bk-alert-icon" aria-hidden="true">{icon}</span>
+      {icon ? <span className="bk-alert-icon" aria-hidden="true">{icon}</span> : null}
       {title ? <div className="bk-alert-title">{title}</div> : null}
       {children ? <div className="bk-alert-description">{children}</div> : null}
       {actions ? <div className="bk-alert-actions">{actions}</div> : null}

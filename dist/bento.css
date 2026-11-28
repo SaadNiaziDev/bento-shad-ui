@@ -603,6 +603,9 @@
 .bk-alert-title { font-weight: 600; line-height: 1.35; }
 .bk-alert-description { font-size: 13.5px; color: var(--muted-foreground); }
 .bk-alert-actions { grid-column: 2; display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+/* Without an icon, the text takes the full width instead of the 18px icon column. */
+.bk-alert:not(:has(> .bk-icon, > .bk-alert-icon, > svg)) { grid-template-columns: minmax(0, 1fr); }
+.bk-alert:not(:has(> .bk-icon, > .bk-alert-icon, > svg)) > .bk-alert-actions { grid-column: 1; }
 .bk-alert:is([data-variant="destructive"], [data-variant="success"], [data-variant="warning"], [data-variant="info"]) { background: color-mix(in oklch, var(--tone) 8%, var(--card)); border-color: color-mix(in oklch, var(--tone) 28%, transparent); color: var(--tone); }
 .bk-alert:is([data-variant="destructive"], [data-variant="success"], [data-variant="warning"], [data-variant="info"]) .bk-alert-description { color: color-mix(in oklch, var(--tone) 82%, var(--foreground)); }
 .bk-alert[data-variant="destructive"] { --tone: var(--destructive); }
