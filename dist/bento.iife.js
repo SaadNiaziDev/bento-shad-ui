@@ -304,7 +304,9 @@ var BentoUI = (() => {
     const onScroll = () => {
       pinned = atBottom();
     };
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((records) => {
+      const sent = records.some((r) => Array.from(r.addedNodes).some((n) => n instanceof Element && n.matches('.bk-message[data-from="user"]')));
+      if (sent) pinned = true;
       if (pinned) log.scrollTop = log.scrollHeight;
     });
     log.addEventListener("scroll", onScroll, { passive: true });

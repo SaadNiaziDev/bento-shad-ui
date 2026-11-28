@@ -93,7 +93,7 @@ group: Chat
 </div>
 ```
 
-`data-from="user"` puts a message on the right in a bubble; `assistant` puts it on the left as plain text. Use `assistant` for anyone other than the reader, people included.
+`data-from` says who wrote a message: `user` (the reader) on the right in a `--primary` bubble, `other` (another person) on the left in a muted bubble, and `assistant` on the left as plain text, which suits long AI replies.
 
 ## Usage
 
@@ -127,6 +127,83 @@ import {
 Plain-text children keep their line breaks. Pass elements for paragraphs, lists or rendered Markdown. `streaming` shows a pulsing dot under text that is still arriving and sets `aria-busy`.
 
 ## Examples
+
+### Between people, grouped
+
+Messages in a row from the same person take `continued` (`data-continued`): the avatar and name aren't repeated and the bubbles sit closer.
+
+```html preview
+<div
+    class="bk-chat"
+    style="width: 100%; max-width: 440px"
+>
+    <div
+        class="bk-message"
+        data-from="other"
+    >
+        <span class="bk-message-avatar"><span class="bk-avatar">KM</span></span>
+        <div class="bk-message-body">
+            <div class="bk-message-meta">
+                <span class="bk-message-name">Kofi</span>
+                <span>10:02</span>
+            </div>
+            <div class="bk-message-content"><p>Landed!</p></div>
+        </div>
+    </div>
+    <div
+        class="bk-message"
+        data-from="other"
+        data-continued
+    >
+        <span class="bk-message-avatar"><span class="bk-avatar">KM</span></span>
+        <div class="bk-message-body">
+            <div class="bk-message-content">
+                <p>Which exit for the taxis?</p>
+            </div>
+        </div>
+    </div>
+    <div
+        class="bk-message"
+        data-from="user"
+    >
+        <div class="bk-message-body">
+            <div class="bk-message-content">
+                <p>Arrivals hall, then left.</p>
+            </div>
+            <div class="bk-message-meta">
+                <span>10:04</span>
+                <span
+                    class="bk-message-status"
+                    data-status="delivered"
+                >
+                    <span class="bk-sr-only">Delivered</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+```tsx
+
+<Message
+    from="other"
+    name="Kofi"
+    time="10:02"
+    avatar={<Avatar fallback="KM" />}
+>
+    Landed!
+</Message>
+<Message from="other" continued avatar={<Avatar fallback="KM" />}>
+    Which exit for the taxis?
+</Message>
+<Message from="user" time="10:04" status="delivered">
+    Arrivals hall, then left.
+</Message>
+```
+
+Pass the avatar to continued messages too: it's hidden but keeps the bubbles lined up.
+
 
 ### Delivery status
 

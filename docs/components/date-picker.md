@@ -1,7 +1,7 @@
 ---
 title: Date picker
 description: A field that opens a calendar to pick a date or a range. In plain HTML, a styled native date input.
-group: Forms
+group: Dates
 ---
 
 ```html preview

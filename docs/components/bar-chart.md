@@ -1,7 +1,7 @@
 ---
 title: Bar chart
 description: A to-scale bar chart drawn with CSS, plus a meter for parts of a whole and a legend.
-group: Data display
+group: Charts
 ---
 
 ```html preview full

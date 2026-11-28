@@ -1725,20 +1725,30 @@ Not every page needs a bento grid. Use `Card` (header, content, footer) in a sin
 - [Input](components/input.md), [Textarea](components/textarea.md), [Select](components/select.md)
 - [Combobox](components/combobox.md): type to filter a list; one value or several as chips
 - [Tags input](components/tags-input.md): free-text values as chips, added with Enter or a comma
-- [Date picker](components/date-picker.md): a field that opens a calendar; a native date input in HTML
 - [Number input](components/number-input.md): a native number field with − and + buttons
 - [Rating](components/rating.md): stars as radio buttons, or a read-only score
 - [Input group](components/input-group.md): icons and hints inside an input
 - [Checkbox](components/checkbox.md), [Radio group](components/radio-group.md), [Choice card](components/choice-card.md), [Switch](components/switch.md)
-- [Slider](components/slider.md), [Input OTP](components/input-otp.md), [Dropzone](components/dropzone.md), [Calendar](components/calendar.md)
+- [Slider](components/slider.md), [Input OTP](components/input-otp.md), [Dropzone](components/dropzone.md)
+
+## Dates
+
+- [Calendar](components/calendar.md): a month to pick one day or a range
+- [Date picker](components/date-picker.md): a field that opens a calendar; a native date input in HTML
 
 ## Data display
 
 - [Badge](components/badge.md), [Avatar](components/avatar.md)
 - [Table](components/table.md), [List](components/list.md), [Data list](components/data-list.md)
 - [Timeline](components/timeline.md): events with markers, times and icons
-- [Stat](components/stat.md) with sparkline, [Bar chart](components/bar-chart.md) with meter and legend, [Line chart](components/line-chart.md), [Progress](components/progress.md) with ring
+- [Progress](components/progress.md) with ring
 - [Accordion](components/accordion.md)
+
+## Charts
+
+- [Stat](components/stat.md): a number with its change and a sparkline
+- [Bar chart](components/bar-chart.md): bars to scale, with meter and legend
+- [Line chart](components/line-chart.md): lines over shared labels, with a readout and a data table
 
 ## Chat
 
@@ -2004,29 +2014,435 @@ Before writing UI code, read node_modules/bento-shad-ui/llms-full.txt.
 
 These are bento-shad-ui decisions, informed by Emil Kowalski’s public writing on [purposeful motion](https://emilkowal.ski/ui/you-dont-need-animations), [interaction details](https://emilkowal.ski/ui/7-practical-animation-tips) and [articulating design decisions for agents](https://emilkowal.ski/ui/agents-with-taste). They do not require his skill pack or add a motion dependency.
 
-<!-- docs/components/chat.md -->
+<!-- docs/components/bar-chart.md -->
 
-# Chat
+# Bar chart
 
-> The chat parts together, and the log that holds a conversation and stays at its latest message.
+> A to-scale bar chart drawn with CSS, plus a meter for parts of a whole and a legend.
+
+```html
+<div
+    class="bk-chart"
+    role="img"
+    aria-label="Bookings per day: Mon 32, Tue 45, Wed 28, Thu 52, Fri 61, Sat 74, Sun 38"
+>
+    <div class="bk-bars">
+        <div
+            class="bk-bar"
+            data-muted
+            style="--v: 40%"
+            data-value="32"
+        ></div>
+        <div
+            class="bk-bar"
+            data-muted
+            style="--v: 56.25%"
+            data-value="45"
+        ></div>
+        <div
+            class="bk-bar"
+            data-muted
+            style="--v: 35%"
+            data-value="28"
+        ></div>
+        <div
+            class="bk-bar"
+            data-muted
+            style="--v: 65%"
+            data-value="52"
+        ></div>
+        <div
+            class="bk-bar"
+            data-muted
+            style="--v: 76.25%"
+            data-value="61"
+        ></div>
+        <div
+            class="bk-bar"
+            style="--v: 92.5%"
+            data-value="74"
+            data-show
+        ></div>
+        <div
+            class="bk-bar"
+            data-muted
+            style="--v: 47.5%"
+            data-value="38"
+        ></div>
+    </div>
+    <div class="bk-bar-labels">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
+    </div>
+</div>
+```
+
+The scale tops out at 80, and gridlines mark 20, 40 and 60. Hover a bar to see its value.
+
+## Usage
+
+```tsx
+import { BarChart } from 'bento-shad-ui/react';
+
+<BarChart
+    data={[
+        { label: 'Mon', value: 32 },
+        { label: 'Tue', value: 45 },
+        { label: 'Sat', value: 74 },
+    ]}
+    max={80}
+    formatValue={(v) => `${v} bookings`}
+/>;
+```
+
+`BarChart` computes each bar's height from `max` (or the largest value), emphasises the highest bar and writes an `aria-label` listing every value. `barHeights(data, max)` returns the percentages if you need them.
+
+## Meter and legend
 
 ```html
 <div
     class="bk-stack"
-    style="--gap: 12px; max-width: 540px; margin-inline: auto; width: 100%"
+    style="width: 320px"
 >
+    <div
+        class="bk-meter"
+        role="img"
+        aria-label="Stay 46%, travel 22%, food 12%, unspent 20%"
+    >
+        <span style="--v: 46%; --c: var(--chart-1)"></span>
+        <span style="--v: 22%; --c: var(--chart-2)"></span>
+        <span style="--v: 12%; --c: var(--chart-3)"></span>
+    </div>
+    <div class="bk-legend">
+        <span style="--c: var(--chart-1)">Stay 46%</span>
+        <span style="--c: var(--chart-2)">Travel 22%</span>
+        <span style="--c: var(--chart-3)">Food 12%</span>
+        <span style="--c: var(--muted)">Unspent 20%</span>
+    </div>
+</div>
+```
+
+```tsx
+import { Meter, Legend } from 'bento-shad-ui/react';
+
+const parts = [
+    { label: 'Stay', value: 46, color: 'var(--chart-1)' },
+    { label: 'Travel', value: 22, color: 'var(--chart-2)' },
+];
+
+<Meter segments={parts} />
+<Legend
+    items={parts.map((p) => ({
+        label: `${p.label} ${p.value}%`,
+        color: p.color,
+    }))}
+/>
+```
+
+## API
+
+### BarChart
+
+<!-- props: BarChartProps -->
+
+### Meter
+
+<!-- props: MeterProps -->
+
+For line, area or stacked charts, use a chart library (Recharts, Chart.js) with the `--chart-1` to `--chart-5` tokens so colours match both themes.
+
+## Accessibility
+
+- Charts render as `role="img"` with a text summary. Keep the summary specific: the values, not "a chart".
+- Don't rely on colour alone to tell series apart; label them in a legend or in text.
+
+<!-- docs/components/calendar.md -->
+
+# Calendar
+
+> Month calendar for picking one day or a range, with keyboard navigation and localised names.
+
+```html
+<div
+    class="bk-calendar"
+    data-mode="range"
+    aria-label="March 2026"
+>
+    <div class="bk-calendar-head">
+        <button
+            class="bk-button"
+            data-variant="ghost"
+            data-size="icon-sm"
+            type="button"
+            aria-label="Previous month"
+        >
+            <svg
+                class="bk-icon"
+                aria-hidden="true"
+            >
+                <use href="#i-chevron-left" />
+            </svg>
+        </button>
+        <span class="bk-calendar-title">March 2026</span>
+        <button
+            class="bk-button"
+            data-variant="ghost"
+            data-size="icon-sm"
+            type="button"
+            aria-label="Next month"
+        >
+            <svg
+                class="bk-icon"
+                aria-hidden="true"
+            >
+                <use href="#i-chevron-right" />
+            </svg>
+        </button>
+    </div>
+    <div class="bk-calendar-grid">
+        <span class="bk-calendar-weekday">Mo</span>
+        <span class="bk-calendar-weekday">Tu</span>
+        <span class="bk-calendar-weekday">We</span>
+        <span class="bk-calendar-weekday">Th</span>
+        <span class="bk-calendar-weekday">Fr</span>
+        <span class="bk-calendar-weekday">Sa</span>
+        <span class="bk-calendar-weekday">Su</span>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            23
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            24
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            25
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            26
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            27
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            28
+        </button>
+        <button class="bk-calendar-day">1</button>
+        <button class="bk-calendar-day">2</button>
+        <button class="bk-calendar-day">3</button>
+        <button class="bk-calendar-day">4</button>
+        <button class="bk-calendar-day">5</button>
+        <button class="bk-calendar-day">6</button>
+        <button class="bk-calendar-day">7</button>
+        <button class="bk-calendar-day">8</button>
+        <button
+            class="bk-calendar-day"
+            data-today
+        >
+            9
+        </button>
+        <button class="bk-calendar-day">10</button>
+        <button class="bk-calendar-day">11</button>
+        <button
+            class="bk-calendar-day"
+            data-range="start"
+            aria-selected="true"
+        >
+            12
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-range="middle"
+        >
+            13
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-range="middle"
+        >
+            14
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-range="middle"
+        >
+            15
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-range="end"
+            aria-selected="true"
+        >
+            16
+        </button>
+        <button class="bk-calendar-day">17</button>
+        <button class="bk-calendar-day">18</button>
+        <button class="bk-calendar-day">19</button>
+        <button class="bk-calendar-day">20</button>
+        <button class="bk-calendar-day">21</button>
+        <button class="bk-calendar-day">22</button>
+        <button class="bk-calendar-day">23</button>
+        <button class="bk-calendar-day">24</button>
+        <button class="bk-calendar-day">25</button>
+        <button class="bk-calendar-day">26</button>
+        <button class="bk-calendar-day">27</button>
+        <button class="bk-calendar-day">28</button>
+        <button class="bk-calendar-day">29</button>
+        <button class="bk-calendar-day">30</button>
+        <button class="bk-calendar-day">31</button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            1
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            2
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            3
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            4
+        </button>
+        <button
+            class="bk-calendar-day"
+            data-outside
+            tabindex="-1"
+        >
+            5
+        </button>
+    </div>
+</div>
+```
+
+Click two days to pick a range. The HTML version is static markup that the script makes selectable; the React component also builds the month and moves between months.
+
+## Usage
+
+```tsx
+import { Calendar, type DateRange } from 'bento-shad-ui/react';
+
+const [range, setRange] = useState<DateRange | null>(null);
+
+<Calendar mode="range" value={range} onValueChange={setRange} />
+
+<Calendar
+    defaultValue={new Date()}
+    isDisabled={(d) => d < startOfToday}
+    weekStartsOn={0}
+    locale="pt-PT"
+/>
+```
+
+Helpers for building your own views: `getMonthGrid(year, month, weekStartsOn)` returns the 42 days of a month (6 weeks, with outside days), `toDateKey(date)` gives `YYYY-MM-DD` in local time, and `isSameDay(a, b)` compares dates.
+
+## API
+
+<!-- props: CalendarProps -->
+
+In HTML, `data-mode="range"` enables range picking and the calendar fires `bk:change` with `{ start, end }` day numbers. The HTML calendar shows the month in its markup: the script doesn't redraw it for another month. For a date field on a page without React, use a native date input (see [Date picker](date-picker.md)).
+
+To open a calendar from a field, use a [Date picker](date-picker.md).
+
+## Accessibility
+
+- The grid is one Tab stop: the selected day, else today, else the 1st. Arrow keys move by day (←/→) and week (↑/↓) and continue into the next or previous month.
+- Home and End go to the start and end of the week. Page Up and Page Down change month; with Shift, year. Enter or Space picks.
+- Days made unavailable by `isDisabled` can still be reached with the arrow keys and are announced as unavailable, but can't be picked.
+- Each day has a full label ("Thursday 12 March 2026") and `aria-pressed` when selected.
+- The month title is a live region, so month changes are announced.
+
+<!-- docs/components/chat.md -->
+
+# Chat
+
+> A chat window with its header, the log that stays at the latest message, and the prompt.
+
+```html
+<section
+    class="bk-chat-window"
+    style="height: 520px; max-width: 560px; margin-inline: auto; width: 100%"
+>
+    <header class="bk-chat-header">
+        <span
+            class="bk-avatar"
+            data-status="online"
+        >
+            LT
+        </span>
+        <div class="bk-chat-header-text">
+            <h2 class="bk-chat-header-title">Lisbon trip</h2>
+            <p class="bk-chat-header-subtitle">Mira, Kofi and you</p>
+        </div>
+        <div class="bk-chat-header-actions">
+            <button
+                class="bk-button"
+                data-variant="ghost"
+                data-size="icon-sm"
+                type="button"
+                aria-label="More options"
+            >
+                <svg
+                    class="bk-icon"
+                    aria-hidden="true"
+                >
+                    <use href="#i-more" />
+                </svg>
+            </button>
+        </div>
+    </header>
     <div
         class="bk-chat"
         role="log"
-        aria-label="Trip chat with Mira"
-        style="max-height: 380px"
+        aria-label="Lisbon trip"
         data-chat-demo
     >
         <div class="bk-chat-divider"><span>Yesterday</span></div>
-        <p class="bk-chat-notice">Mira created the trip “Lisbon in March”</p>
+        <p class="bk-chat-notice">Mira created the trip</p>
         <div
             class="bk-message"
-            data-from="assistant"
+            data-from="other"
         >
             <span class="bk-message-avatar">
                 <span class="bk-avatar">MO</span>
@@ -2037,7 +2453,20 @@ These are bento-shad-ui decisions, informed by Emil Kowalski’s public writing 
                     <span>18:02</span>
                 </div>
                 <div class="bk-message-content">
-                    <p>Booked the flat in Alfama. Here's the confirmation:</p>
+                    <p>Booked the flat in Alfama 🎉</p>
+                </div>
+            </div>
+        </div>
+        <div
+            class="bk-message"
+            data-from="other"
+            data-continued
+        >
+            <span class="bk-message-avatar">
+                <span class="bk-avatar">MO</span>
+            </span>
+            <div class="bk-message-body">
+                <div class="bk-message-content">
                     <a
                         class="bk-message-file"
                         href="#"
@@ -2065,6 +2494,26 @@ These are bento-shad-ui decisions, informed by Emil Kowalski’s public writing 
             data-from="user"
         >
             <div class="bk-message-body">
+                <div class="bk-message-content">
+                    <blockquote class="bk-message-quote">
+                        <span class="bk-message-quote-name">Mira</span>
+                        <span class="bk-message-quote-text">
+                            Booked the flat in Alfama
+                        </span>
+                    </blockquote>
+                    <p>Great, it's close to the tram.</p>
+                </div>
+            </div>
+        </div>
+        <div
+            class="bk-message"
+            data-from="user"
+            data-continued
+        >
+            <div class="bk-message-body">
+                <div class="bk-message-content">
+                    <p>I'll sort the airport transfer.</p>
+                </div>
                 <div class="bk-message-meta">
                     <span>09:14</span>
                     <span
@@ -2073,18 +2522,6 @@ These are bento-shad-ui decisions, informed by Emil Kowalski’s public writing 
                     >
                         <span class="bk-sr-only">Read</span>
                     </span>
-                </div>
-                <div class="bk-message-content">
-                    <blockquote class="bk-message-quote">
-                        <span class="bk-message-quote-name">Mira</span>
-                        <span class="bk-message-quote-text">
-                            Booked the flat in Alfama.
-                        </span>
-                    </blockquote>
-                    <p>
-                        Great, it's close to the tram. I'll sort the airport
-                        transfer.
-                    </p>
                 </div>
             </div>
         </div>
@@ -2115,7 +2552,7 @@ These are bento-shad-ui decisions, informed by Emil Kowalski’s public writing 
             </button>
         </div>
     </form>
-</div>
+</section>
 ```
 
 ```js
@@ -2127,9 +2564,12 @@ document
         const input = event.currentTarget.querySelector('textarea');
         const text = input.value.trim();
         if (!text) return;
+        const last = log.lastElementChild;
         const message = document.createElement('div');
         message.className = 'bk-message';
         message.dataset.from = 'user';
+        if (last && last.dataset.from === 'user')
+            message.dataset.continued = '';
         message.innerHTML =
             '<div class="bk-message-body"><div class="bk-message-content"><p class="bk-message-text"></p></div></div>';
         message.querySelector('p').textContent = text;
@@ -2139,48 +2579,64 @@ document
     });
 ```
 
-Type a message and press Enter: the script above adds it to the log, and the log stays at the bottom. There's nothing behind this preview, so connect your own messages.
+Type a message and press Enter: the script above adds it to the log, grouped with your previous message, and the log stays at the bottom. There's nothing behind this preview, so connect your own messages.
 
 ## The parts
 
 | Part | Page |
 |---|---|
-| The scrolling log | this page |
-| Messages, reply quotes, delivery status, dividers, notices and the typing indicator | [Message](message.md) |
+| The window, header and scrolling log | this page |
+| Messages, grouping, reply quotes, delivery status, dividers, notices and the typing indicator | [Message](message.md) |
 | Photos, files, audio and places in a message | [Message attachments](message-attachments.md) |
 | The box to write in | [Prompt input](prompt-input.md) |
 | The list of conversations beside the chat | [Conversation list](conversation-list.md) |
-
-The same parts suit a chat with an assistant (plain-text replies, a pencil character as its avatar) and a chat between people (bubbles, names, delivery status).
 
 ## Usage
 
 ```tsx
 import {
+    Avatar,
     ChatDivider,
+    ChatHeader,
     ChatLog,
+    ChatWindow,
     Message,
     PromptInput,
 } from 'bento-shad-ui/react';
 
-<ChatLog label="Trip chat with Mira">
-    <ChatDivider>Today</ChatDivider>
-    {messages.map((m) => (
-        <Message
-            key={m.id}
-            from={m.mine ? 'user' : 'assistant'}
-            name={m.mine ? undefined : m.author}
-            time={m.time}
-            status={m.mine ? m.status : undefined}
-        >
-            {m.text}
-        </Message>
-    ))}
-</ChatLog>
-<PromptInput onSubmit={send} />;
+<ChatWindow style={{ height: 520 }}>
+    <ChatHeader
+        avatar={
+            <Avatar
+                fallback="LT"
+                status="online"
+            />
+        }
+        title="Lisbon trip"
+        subtitle="Mira, Kofi and you"
+    />
+    <ChatLog label="Lisbon trip">
+        <ChatDivider>Today</ChatDivider>
+        {messages.map((m, i) => (
+            <Message
+                key={m.id}
+                from={m.mine ? 'user' : 'other'}
+                continued={messages[i - 1]?.author === m.author}
+                name={m.mine ? undefined : m.author}
+                time={m.time}
+                status={m.mine ? m.status : undefined}
+            >
+                {m.text}
+            </Message>
+        ))}
+    </ChatLog>
+    <PromptInput onSubmit={send} />
+</ChatWindow>;
 ```
 
-`ChatLog` keeps to the latest message as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again. Give it a height, or make it the growing child of a flex column, so it scrolls.
+- `ChatWindow` is a card that lays out a header, the log (which takes the free space and scrolls) and the prompt. Give it a height.
+- `ChatLog` keeps to the latest message as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again.
+- Use `from="user"` for the reader, `other` for other people and `assistant` for an AI assistant, whose replies are plain text instead of bubbles.
 
 ### HTML
 
@@ -2190,10 +2646,15 @@ The classes are the same. Load the script, and a `.bk-chat` follows new content 
 
 <!-- props: ChatLogProps -->
 
+<!-- props: ChatHeaderProps -->
+
+`ChatWindow` is a `<section>` and takes its attributes.
+
 ## Accessibility
 
 - The log has `role="log"`, so screen readers announce new messages. Give it a name with `label`.
-- Messages are announced in the order they're added. Keep the newest at the end of the log, not the start.
+- The header title is a heading, so screen-reader users can jump to the chat.
+- Messages are announced in the order they're added. Keep the newest at the end of the log.
 
 <!-- docs/components/conversation-list.md -->
 
@@ -2302,6 +2763,353 @@ With `href` each item is a link. Without it, it's a button: handle `onClick` to 
 - The open conversation has `aria-current="page"`, and is marked with a background as well as for screen readers.
 - Previews are cut to one line on screen; screen readers still hear them in full.
 
+<!-- docs/components/date-picker.md -->
+
+# Date picker
+
+> A field that opens a calendar to pick a date or a range. In plain HTML, a styled native date input.
+
+```html
+<div
+    class="bk-field"
+    style="width: 280px"
+>
+    <label
+        class="bk-label"
+        for="dp-departure"
+    >
+        Departure
+    </label>
+    <input
+        class="bk-input"
+        type="date"
+        id="dp-departure"
+        name="departure"
+        value="2026-03-12"
+        min="2026-01-01"
+    />
+</div>
+```
+
+This preview is the HTML version: a native date input with the kit's field styles. The browser supplies the calendar, the keyboard handling and the date format for the reader's language. The React `DatePicker` below opens the kit's own [Calendar](calendar.md) instead. This site doesn't run React, so it has no live preview here.
+
+## Usage
+
+```tsx
+import { DatePicker, Field, type DateRange } from 'bento-shad-ui/react';
+
+const [departure, setDeparture] = useState<Date | null>(null);
+
+<Field label="Departure">
+    <DatePicker
+        value={departure}
+        onValueChange={setDeparture}
+        clearable
+    />
+</Field>;
+
+const [trip, setTrip] = useState<DateRange | null>(null);
+
+<Field label="Trip dates">
+    <DatePicker
+        mode="range"
+        value={trip}
+        onValueChange={setTrip}
+        placeholder="Pick dates"
+    />
+</Field>;
+```
+
+The button shows the date in the reader's locale ("12 Mar 2026", or "12–16 Mar 2026" for a range). Picking a day closes the panel and returns focus to the button; in a range, the panel closes after the end day.
+
+### HTML
+
+```html
+<input
+    class="bk-input"
+    type="date"
+    name="departure"
+    min="2026-01-01"
+/>
+```
+
+`min`, `max` and `required` work as usual, and the form receives `YYYY-MM-DD`. For a range, use two inputs. The browser doesn't link them, so set the second one's `min` from the first in your own script if you need to.
+
+## Examples
+
+### Unavailable days
+
+`isDisabled` greys out days that can't be booked, here weekends and the past. They stay reachable with the arrow keys and are announced as unavailable.
+
+```tsx
+const startOfToday = new Date(new Date().setHours(0, 0, 0, 0));
+
+<DatePicker
+    value={day}
+    onValueChange={setDay}
+    isDisabled={(d) => d < startOfToday || d.getDay() === 0 || d.getDay() === 6}
+/>;
+```
+
+### Sending it with a form
+
+`name` adds a hidden input with the date as `YYYY-MM-DD` in local time. A range sends two inputs with that name: the start, then the end.
+
+```tsx
+<form action="/bookings">
+    <DatePicker
+        mode="range"
+        name="stay"
+        defaultValue={{
+            from: new Date(2026, 2, 12),
+            to: new Date(2026, 2, 16),
+        }}
+    />
+</form>;
+// submits stay=2026-03-12&stay=2026-03-16
+```
+
+### A range in HTML
+
+```html
+<div
+    class="bk-form-row"
+    style="width: 100%; max-width: 420px"
+>
+    <div class="bk-field">
+        <label
+            class="bk-label"
+            for="dp-in"
+        >
+            Check-in
+        </label>
+        <input
+            class="bk-input"
+            type="date"
+            id="dp-in"
+            value="2026-03-12"
+        />
+    </div>
+    <div class="bk-field">
+        <label
+            class="bk-label"
+            for="dp-out"
+        >
+            Check-out
+        </label>
+        <input
+            class="bk-input"
+            type="date"
+            id="dp-out"
+            value="2026-03-16"
+            min="2026-03-12"
+        />
+    </div>
+</div>
+```
+
+## API
+
+<!-- props: DatePickerProps -->
+
+`formatDateValue(value, locale, options)` writes a date or range the same way the button does.
+
+## Accessibility
+
+- The button has `aria-haspopup="dialog"` and `aria-expanded`. Inside a `Field`, its name is the label followed by the chosen date ("Departure, 12 Mar 2026").
+- Opening the panel moves focus to the chosen day, or today. The keys are the [Calendar](calendar.md)'s. Esc or a click outside closes it and focus returns to the button.
+- A button can't stop a form from submitting, so `required` only sets `aria-required`. Check the value before you submit.
+- The native date input in HTML is accessible and localised by the browser. Its look inside the open picker differs between browsers.
+
+<!-- docs/components/line-chart.md -->
+
+# Line chart
+
+> Lines over shared labels, with a value readout under the pointer or the arrow keys and a hidden data table.
+
+```html
+<figure
+    class="bk-line-chart"
+    style="width: 100%; max-width: 520px; --h: 200px; --y-chars: 5"
+>
+    <div class="bk-line-chart-body">
+        <div
+            class="bk-line-chart-y"
+            aria-hidden="true"
+        >
+            <span style="--y: 0%">0</span>
+            <span style="--y: 25%">500</span>
+            <span style="--y: 50%">1,000</span>
+            <span style="--y: 75%">1,500</span>
+            <span style="--y: 100%">2,000</span>
+        </div>
+        <div
+            class="bk-line-chart-plot"
+            role="img"
+            aria-label="Bookings per month, first half of 2026"
+        >
+            <span
+                class="bk-line-chart-gridline"
+                style="--y: 0%"
+            ></span>
+            <span
+                class="bk-line-chart-gridline"
+                style="--y: 25%"
+            ></span>
+            <span
+                class="bk-line-chart-gridline"
+                style="--y: 50%"
+            ></span>
+            <span
+                class="bk-line-chart-gridline"
+                style="--y: 75%"
+            ></span>
+            <span
+                class="bk-line-chart-gridline"
+                style="--y: 100%"
+            ></span>
+            <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path
+                    class="bk-line-chart-line"
+                    d="M0 59 L20 53.4 L40 54.95 L60 35.5 L80 33.5 L100 24"
+                    style="--c: var(--chart-1)"
+                ></path>
+                <path
+                    class="bk-line-chart-line"
+                    d="M0 98 L20 97.4 L40 98.45 L60 96.8 L80 96.5 L100 97.1"
+                    style="--c: var(--chart-2)"
+                ></path>
+            </svg>
+        </div>
+        <div
+            class="bk-line-chart-x"
+            aria-hidden="true"
+        >
+            <span
+                style="--x: 0%"
+                data-edge="start"
+            >
+                Jan
+            </span>
+            <span style="--x: 20%">Feb</span>
+            <span style="--x: 40%">Mar</span>
+            <span style="--x: 60%">Apr</span>
+            <span style="--x: 80%">May</span>
+            <span
+                style="--x: 100%"
+                data-edge="end"
+            >
+                Jun
+            </span>
+        </div>
+    </div>
+    <div class="bk-legend">
+        <span style="--c: var(--chart-1)">Bookings</span>
+        <span style="--c: var(--chart-2)">Cancellations</span>
+    </div>
+    <table class="bk-sr-only">
+        <caption>Bookings per month, first half of 2026</caption>
+        <thead>
+            <tr>
+                <td></td>
+                <th scope="col">Bookings</th>
+                <th scope="col">Cancellations</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Jan</th>
+                <td>820</td>
+                <td>40</td>
+            </tr>
+            <tr>
+                <th scope="row">Feb</th>
+                <td>932</td>
+                <td>52</td>
+            </tr>
+            <tr>
+                <th scope="row">Mar</th>
+                <td>901</td>
+                <td>31</td>
+            </tr>
+            <tr>
+                <th scope="row">Apr</th>
+                <td>1,290</td>
+                <td>64</td>
+            </tr>
+            <tr>
+                <th scope="row">May</th>
+                <td>1,330</td>
+                <td>70</td>
+            </tr>
+            <tr>
+                <th scope="row">Jun</th>
+                <td>1,520</td>
+                <td>58</td>
+            </tr>
+        </tbody>
+    </table>
+</figure>
+```
+
+This preview is the markup `LineChart` renders on the server, without the Tab stop that only React makes work. It shows without JavaScript, but the value readout needs React: in an app, rest the pointer on the chart or focus it and press ← and →.
+
+## Usage
+
+```tsx
+import { LineChart } from 'bento-shad-ui/react';
+
+<LineChart
+    label="Bookings per month, first half of 2026"
+    labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']}
+    series={[
+        { label: 'Bookings', data: [820, 932, 901, 1290, 1330, 1520] },
+        { label: 'Cancellations', data: [40, 52, 31, 64, 70, 58] },
+    ]}
+/>;
+```
+
+Lines are straight between points, and the scale starts at 0 for positive data, so changes aren't exaggerated. Lines take `--chart-1` to `--chart-5` in order; set `color` on a series to change one. A `null` value leaves a gap instead of a misleading straight line.
+
+### HTML
+
+`LineChart` is a React component, but it renders on the server: `renderToStaticMarkup` (or your framework's server rendering) gives HTML that shows the chart with `bento.css` and no script. To draw lines yourself, `niceScale(low, high)` and `linePath(values, scale)` are exported from `bento-shad-ui`.
+
+## Examples
+
+### Area
+
+```tsx
+<LineChart
+    label="Revenue per week"
+    area
+    height={140}
+    labels={['W1', 'W2', 'W3', 'W4', 'W5', 'W6']}
+    series={[{ label: 'Revenue', data: [12.4, 15.1, 14.2, 18.9, 21.3, 24.8] }]}
+    formatValue={(v) => `€${v.toFixed(1)}k`}
+/>;
+```
+
+`formatValue` is used on the axis, in the readout and in the data table, so numbers read the same everywhere.
+
+For a single trend inside a stat, a [Sparkline](stat.md) is lighter. For comparing a few totals, use a [Bar chart](bar-chart.md).
+
+## API
+
+<!-- props: LineChartProps -->
+
+## Accessibility
+
+- A visually hidden table, captioned with `label`, holds every value. Screen readers can read it like any table.
+- The plot can be focused. ← and → move the readout (Home and End jump to the ends) and announce the values, for example "Mar: Bookings 901, Cancellations 31".
+- Series are named in the legend and the readout, not only by colour. The chart colours have not been checked for colour-blind contrast, so with several series, label them clearly or use `color` to pick colours you have checked.
+- The pointer readout ignores touch scrolling (`touch-action: pan-y`), so the page still scrolls over the chart on phones.
+
 <!-- docs/components/message.md -->
 
 # Message
@@ -2397,7 +3205,7 @@ With `href` each item is a link. Without it, it's a button: handle `onClick` to 
 </div>
 ```
 
-`data-from="user"` puts a message on the right in a bubble; `assistant` puts it on the left as plain text. Use `assistant` for anyone other than the reader, people included.
+`data-from` says who wrote a message: `user` (the reader) on the right in a `--primary` bubble, `other` (another person) on the left in a muted bubble, and `assistant` on the left as plain text, which suits long AI replies.
 
 ## Usage
 
@@ -2431,6 +3239,82 @@ import {
 Plain-text children keep their line breaks. Pass elements for paragraphs, lists or rendered Markdown. `streaming` shows a pulsing dot under text that is still arriving and sets `aria-busy`.
 
 ## Examples
+
+### Between people, grouped
+
+Messages in a row from the same person take `continued` (`data-continued`): the avatar and name aren't repeated and the bubbles sit closer.
+
+```html
+<div
+    class="bk-chat"
+    style="width: 100%; max-width: 440px"
+>
+    <div
+        class="bk-message"
+        data-from="other"
+    >
+        <span class="bk-message-avatar"><span class="bk-avatar">KM</span></span>
+        <div class="bk-message-body">
+            <div class="bk-message-meta">
+                <span class="bk-message-name">Kofi</span>
+                <span>10:02</span>
+            </div>
+            <div class="bk-message-content"><p>Landed!</p></div>
+        </div>
+    </div>
+    <div
+        class="bk-message"
+        data-from="other"
+        data-continued
+    >
+        <span class="bk-message-avatar"><span class="bk-avatar">KM</span></span>
+        <div class="bk-message-body">
+            <div class="bk-message-content">
+                <p>Which exit for the taxis?</p>
+            </div>
+        </div>
+    </div>
+    <div
+        class="bk-message"
+        data-from="user"
+    >
+        <div class="bk-message-body">
+            <div class="bk-message-content">
+                <p>Arrivals hall, then left.</p>
+            </div>
+            <div class="bk-message-meta">
+                <span>10:04</span>
+                <span
+                    class="bk-message-status"
+                    data-status="delivered"
+                >
+                    <span class="bk-sr-only">Delivered</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+```tsx
+
+<Message
+    from="other"
+    name="Kofi"
+    time="10:02"
+    avatar={<Avatar fallback="KM" />}
+>
+    Landed!
+</Message>
+<Message from="other" continued avatar={<Avatar fallback="KM" />}>
+    Which exit for the taxis?
+</Message>
+<Message from="user" time="10:04" status="delivered">
+    Arrivals hall, then left.
+</Message>
+```
+
+Pass the avatar to continued messages too: it's hidden but keeps the bubbles lined up.
 
 ### Delivery status
 
@@ -2810,6 +3694,140 @@ Use the classes above. The script makes Enter submit the form (Shift+Enter adds 
 - The field needs a name: `label` in React (default "Message"), `aria-label` in HTML.
 - The send, stop and attach buttons are icon buttons with names you can translate.
 - The field grows up to 200px and then scrolls, so the send button stays in view.
+
+<!-- docs/components/stat.md -->
+
+# Stat
+
+> A key number with its label, a change versus a previous period, and an optional sparkline.
+
+```html
+<div
+    class="bk-tile"
+    style="width: 300px"
+>
+    <div class="bk-stat">
+        <span class="bk-stat-label">Bookings this month</span>
+        <span class="bk-stat-value">1,284</span>
+        <span
+            class="bk-stat-delta"
+            data-trend="up"
+        >
+            +12.4% vs February
+        </span>
+    </div>
+    <svg
+        class="bk-spark"
+        viewBox="0 0 100 32"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Bookings rose from 12 to 31 a day over the week"
+    >
+        <polygon
+            points="0,30 16.67,21.16 33.33,25.58 50,15.26 66.67,19.68 83.33,7.89 100,2 100,32 0,32"
+        />
+        <polyline
+            points="0,30 16.67,21.16 33.33,25.58 50,15.26 66.67,19.68 83.33,7.89 100,2"
+        />
+        <circle
+            cx="100"
+            cy="2"
+            r="2.5"
+        />
+    </svg>
+</div>
+```
+
+## Usage
+
+```tsx
+import { Stat, Sparkline } from 'bento-shad-ui/react';
+
+<Stat
+    label="Bookings this month"
+    value="1,284"
+    delta="+12.4% vs February"
+    trend="up"
+    icon={<Calendar />}
+/>
+<Sparkline
+    data={[12, 18, 15, 22, 19, 27, 31]}
+    label="Bookings rose from 12 to 31 a day over the week"
+/>
+```
+
+`Sparkline` scales the line to the data's own minimum and maximum. `sparklinePoints(data, width, height, padding)` returns the coordinates if you draw your own.
+
+## Examples
+
+### A balanced metric row
+
+A bento grid stacks the metrics automatically when its container becomes narrow. Include the direction and comparison period in the text, not only the colour.
+
+```html
+<div class="bk-bento">
+    <div class="bk-bento-grid">
+        <article class="bk-tile bk-span-2">
+            <div class="bk-stat">
+                <span class="bk-stat-label">Monthly revenue</span>
+                <span class="bk-stat-value">$24,680</span>
+                <span
+                    class="bk-stat-delta"
+                    data-trend="up"
+                >
+                    +18.6% vs last month
+                </span>
+            </div>
+        </article>
+        <article class="bk-tile bk-span-2">
+            <div class="bk-stat">
+                <span class="bk-stat-label">Cancelled subscriptions</span>
+                <span class="bk-stat-value">18</span>
+                <span
+                    class="bk-stat-delta"
+                    data-trend="down"
+                >
+                    −6 vs last month
+                </span>
+            </div>
+        </article>
+    </div>
+</div>
+```
+
+### A quiet summary
+
+Omit the trend when a comparison would not be meaningful.
+
+```html
+<article
+    class="bk-card"
+    style="width: 100%; max-width: 340px"
+>
+    <div class="bk-card-content">
+        <div class="bk-stat">
+            <span class="bk-stat-label">Available storage</span>
+            <span class="bk-stat-value">84 GB</span>
+            <span class="bk-caption">Of 100 GB on your current plan</span>
+        </div>
+    </div>
+</article>
+```
+
+## API
+
+### Stat
+
+<!-- props: StatProps -->
+
+### Sparkline
+
+<!-- props: SparklineProps -->
+
+## Accessibility
+
+- `trend` only changes colour; write the direction in `delta` ("+12.4%", "−3 pts").
+- `Sparkline` requires `label`: describe what the line shows, because the shape alone is invisible to screen readers.
 
 <!-- docs/components/bento-grid.md -->
 
@@ -4415,238 +5433,6 @@ import { Tooltip, Button } from 'bento-shad-ui/react';
 - It appears on keyboard focus (`:focus-visible`) as well as hover.
 - Plain text only. For links or buttons inside a floating panel, use a [Popover](popover.md).
 
-<!-- docs/components/calendar.md -->
-
-# Calendar
-
-> Month calendar for picking one day or a range, with keyboard navigation and localised names.
-
-```html
-<div
-    class="bk-calendar"
-    data-mode="range"
-    aria-label="March 2026"
->
-    <div class="bk-calendar-head">
-        <button
-            class="bk-button"
-            data-variant="ghost"
-            data-size="icon-sm"
-            type="button"
-            aria-label="Previous month"
-        >
-            <svg
-                class="bk-icon"
-                aria-hidden="true"
-            >
-                <use href="#i-chevron-left" />
-            </svg>
-        </button>
-        <span class="bk-calendar-title">March 2026</span>
-        <button
-            class="bk-button"
-            data-variant="ghost"
-            data-size="icon-sm"
-            type="button"
-            aria-label="Next month"
-        >
-            <svg
-                class="bk-icon"
-                aria-hidden="true"
-            >
-                <use href="#i-chevron-right" />
-            </svg>
-        </button>
-    </div>
-    <div class="bk-calendar-grid">
-        <span class="bk-calendar-weekday">Mo</span>
-        <span class="bk-calendar-weekday">Tu</span>
-        <span class="bk-calendar-weekday">We</span>
-        <span class="bk-calendar-weekday">Th</span>
-        <span class="bk-calendar-weekday">Fr</span>
-        <span class="bk-calendar-weekday">Sa</span>
-        <span class="bk-calendar-weekday">Su</span>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            23
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            24
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            25
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            26
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            27
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            28
-        </button>
-        <button class="bk-calendar-day">1</button>
-        <button class="bk-calendar-day">2</button>
-        <button class="bk-calendar-day">3</button>
-        <button class="bk-calendar-day">4</button>
-        <button class="bk-calendar-day">5</button>
-        <button class="bk-calendar-day">6</button>
-        <button class="bk-calendar-day">7</button>
-        <button class="bk-calendar-day">8</button>
-        <button
-            class="bk-calendar-day"
-            data-today
-        >
-            9
-        </button>
-        <button class="bk-calendar-day">10</button>
-        <button class="bk-calendar-day">11</button>
-        <button
-            class="bk-calendar-day"
-            data-range="start"
-            aria-selected="true"
-        >
-            12
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-range="middle"
-        >
-            13
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-range="middle"
-        >
-            14
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-range="middle"
-        >
-            15
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-range="end"
-            aria-selected="true"
-        >
-            16
-        </button>
-        <button class="bk-calendar-day">17</button>
-        <button class="bk-calendar-day">18</button>
-        <button class="bk-calendar-day">19</button>
-        <button class="bk-calendar-day">20</button>
-        <button class="bk-calendar-day">21</button>
-        <button class="bk-calendar-day">22</button>
-        <button class="bk-calendar-day">23</button>
-        <button class="bk-calendar-day">24</button>
-        <button class="bk-calendar-day">25</button>
-        <button class="bk-calendar-day">26</button>
-        <button class="bk-calendar-day">27</button>
-        <button class="bk-calendar-day">28</button>
-        <button class="bk-calendar-day">29</button>
-        <button class="bk-calendar-day">30</button>
-        <button class="bk-calendar-day">31</button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            1
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            2
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            3
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            4
-        </button>
-        <button
-            class="bk-calendar-day"
-            data-outside
-            tabindex="-1"
-        >
-            5
-        </button>
-    </div>
-</div>
-```
-
-Click two days to pick a range. The HTML version is static markup that the script makes selectable; the React component also builds the month and moves between months.
-
-## Usage
-
-```tsx
-import { Calendar, type DateRange } from 'bento-shad-ui/react';
-
-const [range, setRange] = useState<DateRange | null>(null);
-
-<Calendar mode="range" value={range} onValueChange={setRange} />
-
-<Calendar
-    defaultValue={new Date()}
-    isDisabled={(d) => d < startOfToday}
-    weekStartsOn={0}
-    locale="pt-PT"
-/>
-```
-
-Helpers for building your own views: `getMonthGrid(year, month, weekStartsOn)` returns the 42 days of a month (6 weeks, with outside days), `toDateKey(date)` gives `YYYY-MM-DD` in local time, and `isSameDay(a, b)` compares dates.
-
-## API
-
-<!-- props: CalendarProps -->
-
-In HTML, `data-mode="range"` enables range picking and the calendar fires `bk:change` with `{ start, end }` day numbers. The HTML calendar shows the month in its markup: the script doesn't redraw it for another month. For a date field on a page without React, use a native date input (see [Date picker](date-picker.md)).
-
-To open a calendar from a field, use a [Date picker](date-picker.md).
-
-## Accessibility
-
-- The grid is one Tab stop: the selected day, else today, else the 1st. Arrow keys move by day (←/→) and week (↑/↓) and continue into the next or previous month.
-- Home and End go to the start and end of the week. Page Up and Page Down change month; with Shift, year. Enter or Space picks.
-- Days made unavailable by `isDisabled` can still be reached with the arrow keys and are announced as unavailable, but can't be picked.
-- Each day has a full label ("Thursday 12 March 2026") and `aria-pressed` when selected.
-- The month title is a live region, so month changes are announced.
-
 <!-- docs/components/checkbox.md -->
 
 # Checkbox
@@ -5238,164 +6024,6 @@ useEffect(() => {
 - The list is labelled by the field's `<label>`. Without a visible label, give the input an `aria-label`.
 - Selected options have a check mark as well as heavier text, so the state does not depend on colour.
 - For a short fixed list on phones, a native [Select](select.md) may be easier to use.
-
-<!-- docs/components/date-picker.md -->
-
-# Date picker
-
-> A field that opens a calendar to pick a date or a range. In plain HTML, a styled native date input.
-
-```html
-<div
-    class="bk-field"
-    style="width: 280px"
->
-    <label
-        class="bk-label"
-        for="dp-departure"
-    >
-        Departure
-    </label>
-    <input
-        class="bk-input"
-        type="date"
-        id="dp-departure"
-        name="departure"
-        value="2026-03-12"
-        min="2026-01-01"
-    />
-</div>
-```
-
-This preview is the HTML version: a native date input with the kit's field styles. The browser supplies the calendar, the keyboard handling and the date format for the reader's language. The React `DatePicker` below opens the kit's own [Calendar](calendar.md) instead. This site doesn't run React, so it has no live preview here.
-
-## Usage
-
-```tsx
-import { DatePicker, Field, type DateRange } from 'bento-shad-ui/react';
-
-const [departure, setDeparture] = useState<Date | null>(null);
-
-<Field label="Departure">
-    <DatePicker
-        value={departure}
-        onValueChange={setDeparture}
-        clearable
-    />
-</Field>;
-
-const [trip, setTrip] = useState<DateRange | null>(null);
-
-<Field label="Trip dates">
-    <DatePicker
-        mode="range"
-        value={trip}
-        onValueChange={setTrip}
-        placeholder="Pick dates"
-    />
-</Field>;
-```
-
-The button shows the date in the reader's locale ("12 Mar 2026", or "12–16 Mar 2026" for a range). Picking a day closes the panel and returns focus to the button; in a range, the panel closes after the end day.
-
-### HTML
-
-```html
-<input
-    class="bk-input"
-    type="date"
-    name="departure"
-    min="2026-01-01"
-/>
-```
-
-`min`, `max` and `required` work as usual, and the form receives `YYYY-MM-DD`. For a range, use two inputs. The browser doesn't link them, so set the second one's `min` from the first in your own script if you need to.
-
-## Examples
-
-### Unavailable days
-
-`isDisabled` greys out days that can't be booked, here weekends and the past. They stay reachable with the arrow keys and are announced as unavailable.
-
-```tsx
-const startOfToday = new Date(new Date().setHours(0, 0, 0, 0));
-
-<DatePicker
-    value={day}
-    onValueChange={setDay}
-    isDisabled={(d) => d < startOfToday || d.getDay() === 0 || d.getDay() === 6}
-/>;
-```
-
-### Sending it with a form
-
-`name` adds a hidden input with the date as `YYYY-MM-DD` in local time. A range sends two inputs with that name: the start, then the end.
-
-```tsx
-<form action="/bookings">
-    <DatePicker
-        mode="range"
-        name="stay"
-        defaultValue={{
-            from: new Date(2026, 2, 12),
-            to: new Date(2026, 2, 16),
-        }}
-    />
-</form>;
-// submits stay=2026-03-12&stay=2026-03-16
-```
-
-### A range in HTML
-
-```html
-<div
-    class="bk-form-row"
-    style="width: 100%; max-width: 420px"
->
-    <div class="bk-field">
-        <label
-            class="bk-label"
-            for="dp-in"
-        >
-            Check-in
-        </label>
-        <input
-            class="bk-input"
-            type="date"
-            id="dp-in"
-            value="2026-03-12"
-        />
-    </div>
-    <div class="bk-field">
-        <label
-            class="bk-label"
-            for="dp-out"
-        >
-            Check-out
-        </label>
-        <input
-            class="bk-input"
-            type="date"
-            id="dp-out"
-            value="2026-03-16"
-            min="2026-03-12"
-        />
-    </div>
-</div>
-```
-
-## API
-
-<!-- props: DatePickerProps -->
-
-`formatDateValue(value, locale, options)` writes a date or range the same way the button does.
-
-## Accessibility
-
-- The button has `aria-haspopup="dialog"` and `aria-expanded`. Inside a `Field`, its name is the label followed by the chosen date ("Departure, 12 Mar 2026").
-- Opening the panel moves focus to the chosen day, or today. The keys are the [Calendar](calendar.md)'s. Esc or a click outside closes it and focus returns to the button.
-- A button can't stop a form from submitting, so `required` only sets `aria-required`. Check the value before you submit.
-- The native date input in HTML is accessible and localised by the browser. Its look inside the open picker differs between browsers.
 
 <!-- docs/components/dropzone.md -->
 
@@ -6970,153 +7598,6 @@ import { Badge } from 'bento-shad-ui/react';
 - The text carries the meaning; colour only reinforces it. Write "Paid", not just a green dot.
 - Success, warning and info text are tested at 4.5:1 or more on cards in both themes.
 
-<!-- docs/components/bar-chart.md -->
-
-# Bar chart
-
-> A to-scale bar chart drawn with CSS, plus a meter for parts of a whole and a legend.
-
-```html
-<div
-    class="bk-chart"
-    role="img"
-    aria-label="Bookings per day: Mon 32, Tue 45, Wed 28, Thu 52, Fri 61, Sat 74, Sun 38"
->
-    <div class="bk-bars">
-        <div
-            class="bk-bar"
-            data-muted
-            style="--v: 40%"
-            data-value="32"
-        ></div>
-        <div
-            class="bk-bar"
-            data-muted
-            style="--v: 56.25%"
-            data-value="45"
-        ></div>
-        <div
-            class="bk-bar"
-            data-muted
-            style="--v: 35%"
-            data-value="28"
-        ></div>
-        <div
-            class="bk-bar"
-            data-muted
-            style="--v: 65%"
-            data-value="52"
-        ></div>
-        <div
-            class="bk-bar"
-            data-muted
-            style="--v: 76.25%"
-            data-value="61"
-        ></div>
-        <div
-            class="bk-bar"
-            style="--v: 92.5%"
-            data-value="74"
-            data-show
-        ></div>
-        <div
-            class="bk-bar"
-            data-muted
-            style="--v: 47.5%"
-            data-value="38"
-        ></div>
-    </div>
-    <div class="bk-bar-labels">
-        <span>Mon</span>
-        <span>Tue</span>
-        <span>Wed</span>
-        <span>Thu</span>
-        <span>Fri</span>
-        <span>Sat</span>
-        <span>Sun</span>
-    </div>
-</div>
-```
-
-The scale tops out at 80, and gridlines mark 20, 40 and 60. Hover a bar to see its value.
-
-## Usage
-
-```tsx
-import { BarChart } from 'bento-shad-ui/react';
-
-<BarChart
-    data={[
-        { label: 'Mon', value: 32 },
-        { label: 'Tue', value: 45 },
-        { label: 'Sat', value: 74 },
-    ]}
-    max={80}
-    formatValue={(v) => `${v} bookings`}
-/>;
-```
-
-`BarChart` computes each bar's height from `max` (or the largest value), emphasises the highest bar and writes an `aria-label` listing every value. `barHeights(data, max)` returns the percentages if you need them.
-
-## Meter and legend
-
-```html
-<div
-    class="bk-stack"
-    style="width: 320px"
->
-    <div
-        class="bk-meter"
-        role="img"
-        aria-label="Stay 46%, travel 22%, food 12%, unspent 20%"
-    >
-        <span style="--v: 46%; --c: var(--chart-1)"></span>
-        <span style="--v: 22%; --c: var(--chart-2)"></span>
-        <span style="--v: 12%; --c: var(--chart-3)"></span>
-    </div>
-    <div class="bk-legend">
-        <span style="--c: var(--chart-1)">Stay 46%</span>
-        <span style="--c: var(--chart-2)">Travel 22%</span>
-        <span style="--c: var(--chart-3)">Food 12%</span>
-        <span style="--c: var(--muted)">Unspent 20%</span>
-    </div>
-</div>
-```
-
-```tsx
-import { Meter, Legend } from 'bento-shad-ui/react';
-
-const parts = [
-    { label: 'Stay', value: 46, color: 'var(--chart-1)' },
-    { label: 'Travel', value: 22, color: 'var(--chart-2)' },
-];
-
-<Meter segments={parts} />
-<Legend
-    items={parts.map((p) => ({
-        label: `${p.label} ${p.value}%`,
-        color: p.color,
-    }))}
-/>
-```
-
-## API
-
-### BarChart
-
-<!-- props: BarChartProps -->
-
-### Meter
-
-<!-- props: MeterProps -->
-
-For line, area or stacked charts, use a chart library (Recharts, Chart.js) with the `--chart-1` to `--chart-5` tokens so colours match both themes.
-
-## Accessibility
-
-- Charts render as `role="img"` with a text summary. Keep the summary specific: the values, not "a chart".
-- Don't rely on colour alone to tell series apart; label them in a legend or in text.
-
 <!-- docs/components/data-list.md -->
 
 # Data list
@@ -7209,195 +7690,6 @@ import { Badge, DataList, DataListItem } from 'bento-shad-ui/react';
 
 - It renders a `<dl>` with `<dt>` and `<dd>` pairs, so screen readers announce each label with its value.
 - Long values wrap instead of overflowing, including unbroken strings such as IDs.
-
-<!-- docs/components/line-chart.md -->
-
-# Line chart
-
-> Lines over shared labels, with a value readout under the pointer or the arrow keys and a hidden data table.
-
-```html
-<figure
-    class="bk-line-chart"
-    style="width: 100%; max-width: 520px; --h: 200px; --y-chars: 5"
->
-    <div class="bk-line-chart-body">
-        <div
-            class="bk-line-chart-y"
-            aria-hidden="true"
-        >
-            <span style="--y: 0%">0</span>
-            <span style="--y: 25%">500</span>
-            <span style="--y: 50%">1,000</span>
-            <span style="--y: 75%">1,500</span>
-            <span style="--y: 100%">2,000</span>
-        </div>
-        <div
-            class="bk-line-chart-plot"
-            role="img"
-            aria-label="Bookings per month, first half of 2026"
-        >
-            <span
-                class="bk-line-chart-gridline"
-                style="--y: 0%"
-            ></span>
-            <span
-                class="bk-line-chart-gridline"
-                style="--y: 25%"
-            ></span>
-            <span
-                class="bk-line-chart-gridline"
-                style="--y: 50%"
-            ></span>
-            <span
-                class="bk-line-chart-gridline"
-                style="--y: 75%"
-            ></span>
-            <span
-                class="bk-line-chart-gridline"
-                style="--y: 100%"
-            ></span>
-            <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                focusable="false"
-            >
-                <path
-                    class="bk-line-chart-line"
-                    d="M0 59 L20 53.4 L40 54.95 L60 35.5 L80 33.5 L100 24"
-                    style="--c: var(--chart-1)"
-                ></path>
-                <path
-                    class="bk-line-chart-line"
-                    d="M0 98 L20 97.4 L40 98.45 L60 96.8 L80 96.5 L100 97.1"
-                    style="--c: var(--chart-2)"
-                ></path>
-            </svg>
-        </div>
-        <div
-            class="bk-line-chart-x"
-            aria-hidden="true"
-        >
-            <span
-                style="--x: 0%"
-                data-edge="start"
-            >
-                Jan
-            </span>
-            <span style="--x: 20%">Feb</span>
-            <span style="--x: 40%">Mar</span>
-            <span style="--x: 60%">Apr</span>
-            <span style="--x: 80%">May</span>
-            <span
-                style="--x: 100%"
-                data-edge="end"
-            >
-                Jun
-            </span>
-        </div>
-    </div>
-    <div class="bk-legend">
-        <span style="--c: var(--chart-1)">Bookings</span>
-        <span style="--c: var(--chart-2)">Cancellations</span>
-    </div>
-    <table class="bk-sr-only">
-        <caption>Bookings per month, first half of 2026</caption>
-        <thead>
-            <tr>
-                <td></td>
-                <th scope="col">Bookings</th>
-                <th scope="col">Cancellations</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <th scope="row">Jan</th>
-                <td>820</td>
-                <td>40</td>
-            </tr>
-            <tr>
-                <th scope="row">Feb</th>
-                <td>932</td>
-                <td>52</td>
-            </tr>
-            <tr>
-                <th scope="row">Mar</th>
-                <td>901</td>
-                <td>31</td>
-            </tr>
-            <tr>
-                <th scope="row">Apr</th>
-                <td>1,290</td>
-                <td>64</td>
-            </tr>
-            <tr>
-                <th scope="row">May</th>
-                <td>1,330</td>
-                <td>70</td>
-            </tr>
-            <tr>
-                <th scope="row">Jun</th>
-                <td>1,520</td>
-                <td>58</td>
-            </tr>
-        </tbody>
-    </table>
-</figure>
-```
-
-This preview is the markup `LineChart` renders on the server, without the Tab stop that only React makes work. It shows without JavaScript, but the value readout needs React: in an app, rest the pointer on the chart or focus it and press ← and →.
-
-## Usage
-
-```tsx
-import { LineChart } from 'bento-shad-ui/react';
-
-<LineChart
-    label="Bookings per month, first half of 2026"
-    labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']}
-    series={[
-        { label: 'Bookings', data: [820, 932, 901, 1290, 1330, 1520] },
-        { label: 'Cancellations', data: [40, 52, 31, 64, 70, 58] },
-    ]}
-/>;
-```
-
-Lines are straight between points, and the scale starts at 0 for positive data, so changes aren't exaggerated. Lines take `--chart-1` to `--chart-5` in order; set `color` on a series to change one. A `null` value leaves a gap instead of a misleading straight line.
-
-### HTML
-
-`LineChart` is a React component, but it renders on the server: `renderToStaticMarkup` (or your framework's server rendering) gives HTML that shows the chart with `bento.css` and no script. To draw lines yourself, `niceScale(low, high)` and `linePath(values, scale)` are exported from `bento-shad-ui`.
-
-## Examples
-
-### Area
-
-```tsx
-<LineChart
-    label="Revenue per week"
-    area
-    height={140}
-    labels={['W1', 'W2', 'W3', 'W4', 'W5', 'W6']}
-    series={[{ label: 'Revenue', data: [12.4, 15.1, 14.2, 18.9, 21.3, 24.8] }]}
-    formatValue={(v) => `€${v.toFixed(1)}k`}
-/>;
-```
-
-`formatValue` is used on the axis, in the readout and in the data table, so numbers read the same everywhere.
-
-For a single trend inside a stat, a [Sparkline](stat.md) is lighter. For comparing a few totals, use a [Bar chart](bar-chart.md).
-
-## API
-
-<!-- props: LineChartProps -->
-
-## Accessibility
-
-- A visually hidden table, captioned with `label`, holds every value. Screen readers can read it like any table.
-- The plot can be focused. ← and → move the readout (Home and End jump to the ends) and announce the values, for example "Mar: Bookings 901, Cancellations 31".
-- Series are named in the legend and the readout, not only by colour. The chart colours have not been checked for colour-blind contrast, so with several series, label them clearly or use `color` to pick colours you have checked.
-- The pointer readout ignores touch scrolling (`touch-action: pan-y`), so the page still scrolls over the chart on phones.
 
 <!-- docs/components/list.md -->
 
@@ -7561,140 +7853,6 @@ import { Progress, Ring } from 'bento-shad-ui/react';
 
 - `Progress` sets `role="progressbar"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`; `label` names it.
 - `Ring` is a picture of one number: its `label` should state that number and what it means.
-
-<!-- docs/components/stat.md -->
-
-# Stat
-
-> A key number with its label, a change versus a previous period, and an optional sparkline.
-
-```html
-<div
-    class="bk-tile"
-    style="width: 300px"
->
-    <div class="bk-stat">
-        <span class="bk-stat-label">Bookings this month</span>
-        <span class="bk-stat-value">1,284</span>
-        <span
-            class="bk-stat-delta"
-            data-trend="up"
-        >
-            +12.4% vs February
-        </span>
-    </div>
-    <svg
-        class="bk-spark"
-        viewBox="0 0 100 32"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Bookings rose from 12 to 31 a day over the week"
-    >
-        <polygon
-            points="0,30 16.67,21.16 33.33,25.58 50,15.26 66.67,19.68 83.33,7.89 100,2 100,32 0,32"
-        />
-        <polyline
-            points="0,30 16.67,21.16 33.33,25.58 50,15.26 66.67,19.68 83.33,7.89 100,2"
-        />
-        <circle
-            cx="100"
-            cy="2"
-            r="2.5"
-        />
-    </svg>
-</div>
-```
-
-## Usage
-
-```tsx
-import { Stat, Sparkline } from 'bento-shad-ui/react';
-
-<Stat
-    label="Bookings this month"
-    value="1,284"
-    delta="+12.4% vs February"
-    trend="up"
-    icon={<Calendar />}
-/>
-<Sparkline
-    data={[12, 18, 15, 22, 19, 27, 31]}
-    label="Bookings rose from 12 to 31 a day over the week"
-/>
-```
-
-`Sparkline` scales the line to the data's own minimum and maximum. `sparklinePoints(data, width, height, padding)` returns the coordinates if you draw your own.
-
-## Examples
-
-### A balanced metric row
-
-A bento grid stacks the metrics automatically when its container becomes narrow. Include the direction and comparison period in the text, not only the colour.
-
-```html
-<div class="bk-bento">
-    <div class="bk-bento-grid">
-        <article class="bk-tile bk-span-2">
-            <div class="bk-stat">
-                <span class="bk-stat-label">Monthly revenue</span>
-                <span class="bk-stat-value">$24,680</span>
-                <span
-                    class="bk-stat-delta"
-                    data-trend="up"
-                >
-                    +18.6% vs last month
-                </span>
-            </div>
-        </article>
-        <article class="bk-tile bk-span-2">
-            <div class="bk-stat">
-                <span class="bk-stat-label">Cancelled subscriptions</span>
-                <span class="bk-stat-value">18</span>
-                <span
-                    class="bk-stat-delta"
-                    data-trend="down"
-                >
-                    −6 vs last month
-                </span>
-            </div>
-        </article>
-    </div>
-</div>
-```
-
-### A quiet summary
-
-Omit the trend when a comparison would not be meaningful.
-
-```html
-<article
-    class="bk-card"
-    style="width: 100%; max-width: 340px"
->
-    <div class="bk-card-content">
-        <div class="bk-stat">
-            <span class="bk-stat-label">Available storage</span>
-            <span class="bk-stat-value">84 GB</span>
-            <span class="bk-caption">Of 100 GB on your current plan</span>
-        </div>
-    </div>
-</article>
-```
-
-## API
-
-### Stat
-
-<!-- props: StatProps -->
-
-### Sparkline
-
-<!-- props: SparklineProps -->
-
-## Accessibility
-
-- `trend` only changes colour; write the direction in `delta` ("+12.4%", "−3 pts").
-- `Sparkline` requires `label`: describe what the line shows, because the shape alone is invisible to screen readers.
 
 <!-- docs/components/table.md -->
 

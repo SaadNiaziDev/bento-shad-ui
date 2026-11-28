@@ -1,7 +1,7 @@
 ---
 title: Line chart
 description: Lines over shared labels, with a value readout under the pointer or the arrow keys and a hidden data table.
-group: Data display
+group: Charts
 ---
 
 ```html preview

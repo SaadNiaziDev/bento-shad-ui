@@ -336,3 +336,10 @@ test('ConversationList renders links or buttons with unread counts and the curre
   assert.match(out, /<li><button type="button" class="bk-conversation" data-unread="">/);
   assert.match(out, /<span class="bk-conversation-unread">3<span class="bk-sr-only"> unread messages<\/span><\/span>/);
 });
+
+test('Message from other people, grouping, and the chat window', () => {
+  assert.match(html(h(UI.Message, { from: 'other', continued: true }, 'Hi')), /^<div class="bk-message" data-from="other" data-continued="">/);
+  const header = html(h(UI.ChatHeader, { title: 'Lisbon trip', subtitle: 'Mira, Kofi and you', actions: h('button', null, 'More') }));
+  assert.equal(header, '<header class="bk-chat-header"><div class="bk-chat-header-text"><h2 class="bk-chat-header-title">Lisbon trip</h2><p class="bk-chat-header-subtitle">Mira, Kofi and you</p></div><div class="bk-chat-header-actions"><button>More</button></div></header>');
+  assert.equal(html(h(UI.ChatWindow, { style: { height: 520 } })), '<section class="bk-chat-window" style="height:520px"></section>');
+});

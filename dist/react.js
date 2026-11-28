@@ -2369,8 +2369,8 @@ var ChatLog = React16.forwardRef(function ChatLog2({ label, className, ...props 
   return /* @__PURE__ */ jsx15("div", { ref: composeRefs(own, ref), role: "log", "aria-label": label, className: cx("bk-chat", className), "data-bk-react": "", ...props });
 });
 var STATUS_LABEL = { sending: "Sending", sent: "Sent", delivered: "Delivered", read: "Read", failed: "Not sent" };
-var Message = React16.forwardRef(function Message2({ from, name, avatar, time, actions, streaming, status, className, children, ...props }, ref) {
-  return /* @__PURE__ */ jsxs15("div", { ref, className: cx("bk-message", className), "data-from": from, "data-streaming": flag(streaming), "aria-busy": streaming || void 0, ...props, children: [
+var Message = React16.forwardRef(function Message2({ from, name, avatar, time, actions, streaming, status, continued, className, children, ...props }, ref) {
+  return /* @__PURE__ */ jsxs15("div", { ref, className: cx("bk-message", className), "data-from": from, "data-continued": flag(continued), "data-streaming": flag(streaming), "aria-busy": streaming || void 0, ...props, children: [
     avatar ? /* @__PURE__ */ jsx15("span", { className: "bk-message-avatar", children: avatar }) : null,
     /* @__PURE__ */ jsxs15("div", { className: "bk-message-body", children: [
       name || time || status ? /* @__PURE__ */ jsxs15("div", { className: "bk-message-meta", children: [
@@ -2520,6 +2520,19 @@ var ConversationItem = React16.forwardRef(function ConversationItem2({ name, ava
   };
   return /* @__PURE__ */ jsx15("li", { children: href ? /* @__PURE__ */ jsx15("a", { ref, href, ...shared, ...props, children: inner }) : /* @__PURE__ */ jsx15("button", { ref, type: "button", ...shared, ...props, children: inner }) });
 });
+var ChatWindow = React16.forwardRef(function ChatWindow2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx15("section", { ref, className: cx("bk-chat-window", className), ...props });
+});
+var ChatHeader = React16.forwardRef(function ChatHeader2({ title, subtitle, avatar, actions, className, ...props }, ref) {
+  return /* @__PURE__ */ jsxs15("header", { ref, className: cx("bk-chat-header", className), ...props, children: [
+    avatar,
+    /* @__PURE__ */ jsxs15("div", { className: "bk-chat-header-text", children: [
+      /* @__PURE__ */ jsx15("h2", { className: "bk-chat-header-title", children: title }),
+      subtitle ? /* @__PURE__ */ jsx15("p", { className: "bk-chat-header-subtitle", children: subtitle }) : null
+    ] }),
+    actions ? /* @__PURE__ */ jsx15("div", { className: "bk-chat-header-actions", children: actions }) : null
+  ] });
+});
 
 // src/react/theme.tsx
 import * as React17 from "react";
@@ -2620,8 +2633,10 @@ export {
   CardHeader,
   CardTitle,
   ChatDivider,
+  ChatHeader,
   ChatLog,
   ChatNotice,
+  ChatWindow,
   Checkbox,
   ChoiceCard,
   Combobox,

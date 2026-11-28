@@ -1,7 +1,7 @@
 ---
 title: Calendar
 description: Month calendar for picking one day or a range, with keyboard navigation and localised names.
-group: Forms
+group: Dates
 ---
 
 ```html preview

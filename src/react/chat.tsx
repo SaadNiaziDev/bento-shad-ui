@@ -22,8 +22,10 @@ export const ChatLog = React.forwardRef<HTMLDivElement, ChatLogProps>(function C
 /* ---------------------------------------------------------------- Message */
 
 export interface MessageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
-  /** Who wrote it. User messages sit on the right in a bubble; assistant messages are plain text. */
-  from: 'user' | 'assistant';
+  /** Who wrote it: `user` (the reader) on the right in a bubble, `other` (another person) on the left in a bubble, `assistant` on the left as plain text. */
+  from: 'user' | 'other' | 'assistant';
+  /** Follows a message from the same sender: hides the avatar and name and sits closer to the one before. */
+  continued?: boolean;
   /** Name above the message. Screen readers also hear it before the text. */
   name?: React.ReactNode;
   /** Picture beside the message, e.g. an `Avatar` or a `PencilCharacter`. */
@@ -44,11 +46,11 @@ const STATUS_LABEL: Record<MessageStatus, string> = { sending: 'Sending', sent: 
 
 /** One message in a `ChatLog`. Children are the content: plain text (line breaks kept), or paragraphs, lists and code. */
 export const Message = React.forwardRef<HTMLDivElement, MessageProps>(function Message(
-  { from, name, avatar, time, actions, streaming, status, className, children, ...props },
+  { from, name, avatar, time, actions, streaming, status, continued, className, children, ...props },
   ref,
 ) {
   return (
-    <div ref={ref} className={cx('bk-message', className)} data-from={from} data-streaming={flag(streaming)} aria-busy={streaming || undefined} {...props}>
+    <div ref={ref} className={cx('bk-message', className)} data-from={from} data-continued={flag(continued)} data-streaming={flag(streaming)} aria-busy={streaming || undefined} {...props}>
       {avatar ? <span className="bk-message-avatar">{avatar}</span> : null}
       <div className="bk-message-body">
         {name || time || status ? (
@@ -374,5 +376,37 @@ export const ConversationItem = React.forwardRef<HTMLElement, ConversationItemPr
         </button>
       )}
     </li>
+  );
+});
+
+/* ---------------------------------------------------------------- Chat window */
+
+/** A card that holds a chat: a `ChatHeader`, the `ChatLog` (which fills the space) and a `PromptInput`. Give it a height. */
+export const ChatWindow = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(function ChatWindow({ className, ...props }, ref) {
+  return <section ref={ref} className={cx('bk-chat-window', className)} {...props} />;
+});
+
+export interface ChatHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+  /** Who or what the chat is with. Rendered as a heading. */
+  title: React.ReactNode;
+  /** A line under the title, e.g. "Online" or "4 people". */
+  subtitle?: React.ReactNode;
+  /** Picture before the title, e.g. an `Avatar` with a status dot. */
+  avatar?: React.ReactNode;
+  /** Buttons at the end, e.g. call or more. */
+  actions?: React.ReactNode;
+}
+
+/** The top of a `ChatWindow`: who the chat is with, and actions. */
+export const ChatHeader = React.forwardRef<HTMLElement, ChatHeaderProps>(function ChatHeader({ title, subtitle, avatar, actions, className, ...props }, ref) {
+  return (
+    <header ref={ref} className={cx('bk-chat-header', className)} {...props}>
+      {avatar}
+      <div className="bk-chat-header-text">
+        <h2 className="bk-chat-header-title">{title}</h2>
+        {subtitle ? <p className="bk-chat-header-subtitle">{subtitle}</p> : null}
+      </div>
+      {actions ? <div className="bk-chat-header-actions">{actions}</div> : null}
+    </header>
   );
 });

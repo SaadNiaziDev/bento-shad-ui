@@ -4,7 +4,8 @@ const NEAR_BOTTOM = 48;
 
 /**
  * Keeps a scrolling chat log at the bottom while new content arrives, including streamed text,
- * but only while the reader is already at the bottom: scrolling up to read stops it.
+ * but only while the reader is already at the bottom: scrolling up to read stops it. A new message
+ * from the reader (`[data-from="user"]`) always scrolls to the bottom.
  * Returns a function that stops following. Shared with the React `ChatLog`.
  */
 export function followChat(log: HTMLElement): () => void {
@@ -14,7 +15,10 @@ export function followChat(log: HTMLElement): () => void {
   const onScroll = () => {
     pinned = atBottom();
   };
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver((records) => {
+    // A message the reader just sent always brings them to the bottom, wherever they were reading.
+    const sent = records.some((r) => Array.from(r.addedNodes).some((n) => n instanceof Element && n.matches('.bk-message[data-from="user"]')));
+    if (sent) pinned = true;
     if (pinned) log.scrollTop = log.scrollHeight;
   });
   log.addEventListener('scroll', onScroll, { passive: true });

@@ -9,8 +9,10 @@ export interface ChatLogProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export declare const ChatLog: React.ForwardRefExoticComponent<ChatLogProps & React.RefAttributes<HTMLDivElement>>;
 export interface MessageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
-    /** Who wrote it. User messages sit on the right in a bubble; assistant messages are plain text. */
-    from: 'user' | 'assistant';
+    /** Who wrote it: `user` (the reader) on the right in a bubble, `other` (another person) on the left in a bubble, `assistant` on the left as plain text. */
+    from: 'user' | 'other' | 'assistant';
+    /** Follows a message from the same sender: hides the avatar and name and sits closer to the one before. */
+    continued?: boolean;
     /** Name above the message. Screen readers also hear it before the text. */
     name?: React.ReactNode;
     /** Picture beside the message, e.g. an `Avatar` or a `PencilCharacter`. */
@@ -126,3 +128,17 @@ export interface ConversationItemProps extends Omit<React.HTMLAttributes<HTMLEle
 }
 /** One conversation in a `ConversationList`: a link (with `href`) or a button. */
 export declare const ConversationItem: React.ForwardRefExoticComponent<ConversationItemProps & React.RefAttributes<HTMLElement>>;
+/** A card that holds a chat: a `ChatHeader`, the `ChatLog` (which fills the space) and a `PromptInput`. Give it a height. */
+export declare const ChatWindow: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLElement> & React.RefAttributes<HTMLElement>>;
+export interface ChatHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+    /** Who or what the chat is with. Rendered as a heading. */
+    title: React.ReactNode;
+    /** A line under the title, e.g. "Online" or "4 people". */
+    subtitle?: React.ReactNode;
+    /** Picture before the title, e.g. an `Avatar` with a status dot. */
+    avatar?: React.ReactNode;
+    /** Buttons at the end, e.g. call or more. */
+    actions?: React.ReactNode;
+}
+/** The top of a `ChatWindow`: who the chat is with, and actions. */
+export declare const ChatHeader: React.ForwardRefExoticComponent<ChatHeaderProps & React.RefAttributes<HTMLElement>>;

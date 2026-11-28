@@ -25,20 +25,30 @@
 - [Input](components/input.md), [Textarea](components/textarea.md), [Select](components/select.md)
 - [Combobox](components/combobox.md): type to filter a list; one value or several as chips
 - [Tags input](components/tags-input.md): free-text values as chips, added with Enter or a comma
-- [Date picker](components/date-picker.md): a field that opens a calendar; a native date input in HTML
 - [Number input](components/number-input.md): a native number field with − and + buttons
 - [Rating](components/rating.md): stars as radio buttons, or a read-only score
 - [Input group](components/input-group.md): icons and hints inside an input
 - [Checkbox](components/checkbox.md), [Radio group](components/radio-group.md), [Choice card](components/choice-card.md), [Switch](components/switch.md)
-- [Slider](components/slider.md), [Input OTP](components/input-otp.md), [Dropzone](components/dropzone.md), [Calendar](components/calendar.md)
+- [Slider](components/slider.md), [Input OTP](components/input-otp.md), [Dropzone](components/dropzone.md)
+
+## Dates
+
+- [Calendar](components/calendar.md): a month to pick one day or a range
+- [Date picker](components/date-picker.md): a field that opens a calendar; a native date input in HTML
 
 ## Data display
 
 - [Badge](components/badge.md), [Avatar](components/avatar.md)
 - [Table](components/table.md), [List](components/list.md), [Data list](components/data-list.md)
 - [Timeline](components/timeline.md): events with markers, times and icons
-- [Stat](components/stat.md) with sparkline, [Bar chart](components/bar-chart.md) with meter and legend, [Line chart](components/line-chart.md), [Progress](components/progress.md) with ring
+- [Progress](components/progress.md) with ring
 - [Accordion](components/accordion.md)
+
+## Charts
+
+- [Stat](components/stat.md): a number with its change and a sparkline
+- [Bar chart](components/bar-chart.md): bars to scale, with meter and legend
+- [Line chart](components/line-chart.md): lines over shared labels, with a readout and a data table
 
 ## Chat
 

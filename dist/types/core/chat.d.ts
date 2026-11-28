@@ -1,6 +1,7 @@
 /**
  * Keeps a scrolling chat log at the bottom while new content arrives, including streamed text,
- * but only while the reader is already at the bottom: scrolling up to read stops it.
+ * but only while the reader is already at the bottom: scrolling up to read stops it. A new message
+ * from the reader (`[data-from="user"]`) always scrolls to the bottom.
  * Returns a function that stops following. Shared with the React `ChatLog`.
  */
 export declare function followChat(log: HTMLElement): () => void;
