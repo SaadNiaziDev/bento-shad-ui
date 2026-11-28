@@ -289,3 +289,24 @@ test('HoverCard links its trigger and a manual popover', () => {
   assert.match(out, new RegExp(`id="${id}" popover="manual" class="bk-hovercard" data-align="start" data-bk-react="">Design lead`));
   assert.match(out, /^<a href="\/people\/mira"/);
 });
+
+test('Chat parts: log, messages, typing indicator and prompt', () => {
+  const log = html(h(UI.ChatLog, { label: 'Conversation with Pip' },
+    h(UI.Message, { from: 'user' }, 'Line one\nLine two'),
+    h(UI.Message, { from: 'assistant', name: 'Pip', time: '09:30', streaming: true }, h('p', null, 'Mild, ', h('b', null, '17°C')))));
+  assert.match(log, /^<div role="log" aria-label="Conversation with Pip" class="bk-chat" data-bk-react="">/);
+  assert.match(log, /data-from="user"><div class="bk-message-body"><div class="bk-message-content"><p class="bk-message-text">Line one\nLine two<\/p>/);
+  assert.match(log, /data-from="assistant" data-streaming="" aria-busy="true">/);
+  assert.match(log, /<span class="bk-message-name">Pip<\/span><span>09:30<\/span>/);
+  assert.match(log, /<div class="bk-message-content"><p>Mild, <b>17°C<\/b><\/p><\/div>/, 'element content is not wrapped');
+  assert.match(html(h(UI.TypingIndicator, { label: 'Pip is typing' })), /^<span role="status" class="bk-typing">(<span aria-hidden="true"><\/span>){3}<span class="bk-sr-only">Pip is typing<\/span>/);
+  const empty = html(h(UI.PromptInput, { onSubmit: () => {}, placeholder: 'Ask' }));
+  assert.match(empty, /^<form class="bk-prompt" data-bk-react=""><textarea class="bk-prompt-input" rows="1" aria-label="Message" placeholder="Ask"/);
+  assert.match(empty, /type="submit" class="bk-button bk-prompt-send" data-size="icon-sm" aria-label="Send" disabled=""/);
+  assert.match(html(h(UI.PromptInput, { onSubmit: () => {}, loading: true, defaultValue: 'x' })), /type="button" class="bk-button bk-prompt-send" data-variant="outline" data-size="icon-sm" aria-label="Stop"/);
+});
+
+test('Masonry sets its column and gap variables', () => {
+  assert.equal(html(h(UI.Masonry, { columns: 4, columnMin: '200px', gap: '16px' }, h('div', null, 'a'))), '<div class="bk-masonry" style="--columns:4;--column-min:200px;--gap:16px"><div>a</div></div>');
+  assert.equal(html(h(UI.Masonry)), '<div class="bk-masonry"></div>');
+});

@@ -27,17 +27,20 @@ var BentoUI = (() => {
     THEME_EVENT: () => THEME_EVENT,
     THEME_STORAGE_KEY: () => THEME_STORAGE_KEY,
     addTags: () => addTags,
+    autoGrow: () => autoGrow,
     clampNumber: () => clampNumber,
     describeTagChange: () => describeTagChange,
     enableHoverCards: () => enableHoverCards,
     enablePopoverPlacement: () => enablePopoverPlacement,
     fillSlider: () => fillSlider,
     foldText: () => foldText,
+    followChat: () => followChat,
     getStoredTheme: () => getStoredTheme,
     getTheme: () => getTheme,
     hideHoverCard: () => hideHoverCard,
     hideListbox: () => hideListbox,
     init: () => init,
+    isSendKey: () => isSendKey,
     isTheme: () => isTheme,
     linePath: () => linePath,
     matchesQuery: () => matchesQuery,
@@ -289,6 +292,52 @@ var BentoUI = (() => {
     document.addEventListener("visibilitychange", syncTimer);
     syncTimer();
     return dismiss;
+  }
+
+  // src/core/chat.ts
+  var NEAR_BOTTOM = 48;
+  function followChat(log) {
+    if (!isBrowser || typeof MutationObserver === "undefined") return () => {
+    };
+    let pinned = true;
+    const atBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_BOTTOM;
+    const onScroll = () => {
+      pinned = atBottom();
+    };
+    const observer = new MutationObserver(() => {
+      if (pinned) log.scrollTop = log.scrollHeight;
+    });
+    log.addEventListener("scroll", onScroll, { passive: true });
+    observer.observe(log, { childList: true, subtree: true, characterData: true });
+    log.scrollTop = log.scrollHeight;
+    return () => {
+      observer.disconnect();
+      log.removeEventListener("scroll", onScroll);
+    };
+  }
+  function autoGrow(textarea) {
+    if (!isBrowser || typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content")) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }
+  function isSendKey(event) {
+    return event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229;
+  }
+  function initChat(root, once2) {
+    for (const log of $$(".bk-chat", root)) {
+      if (isManaged(log) || !once2(log, "chat")) continue;
+      followChat(log);
+    }
+    for (const input of $$(".bk-prompt-input", root)) {
+      if (isManaged(input) || !once2(input, "prompt")) continue;
+      autoGrow(input);
+      input.addEventListener("input", () => autoGrow(input));
+      input.addEventListener("keydown", (event) => {
+        if (!isSendKey(event)) return;
+        event.preventDefault();
+        if (input.value.trim()) (input.form ?? input.closest("form"))?.requestSubmit();
+      });
+    }
   }
 
   // src/core/combobox.ts
@@ -1096,6 +1145,7 @@ var BentoUI = (() => {
     initCombobox(root, once);
     initTags(root, once);
     initNumber(root, once);
+    initChat(root, once);
     initCalendar(root);
     for (const range of $$(".bk-slider", root)) if (!isManaged(range)) fillSlider(range);
     for (const box of $$(".bk-checkbox[data-indeterminate]", root)) box.indeterminate = true;

@@ -879,6 +879,7 @@ Without JavaScript, everything renders and these still work: buttons, inputs, na
 | `.bk-combobox` (`data-multiple`, `data-name`) | Filters `.bk-combobox-option`s as you type, keyboard picking, chips; fires `bk:change` with `{ value, values }` |
 | `.bk-tags` (`data-name`, `data-max`) | Enter or a comma adds a tag, Backspace removes; fires `bk:change` with `{ values }` |
 | `[data-bk-hovercard="id"]` + `.bk-hovercard[popover="manual"]` | Opens the card after a short rest or on keyboard focus; Esc closes it |
+| `.bk-chat` / `form.bk-prompt` with `.bk-prompt-input` | The log follows new content while the reader is at the bottom; Enter submits the prompt, Shift+Enter adds a line |
 | `[data-bk-dismiss]` inside `.bk-tip` | Hides the tip |
 | `.bk-dropzone` | Drag-over state and selected file names |
 
@@ -1706,6 +1707,7 @@ Not every page needs a bento grid. Use `Card` (header, content, footer) in a sin
 - [Bento grid](components/bento-grid.md): the grid, tiles, spans, rows and tones
 - [Card](components/card.md): header, action, content and footer for standalone content
 - [Stack and Row](components/stack.md): spacing helpers
+- [Masonry](components/masonry.md): cards of different heights in balanced columns
 - [Separator](components/separator.md): horizontal and vertical rules
 - [Media](components/media.md): aspect-ratio box for images and video
 
@@ -1735,6 +1737,7 @@ Not every page needs a bento grid. Use `Card` (header, content, footer) in a sin
 - [Badge](components/badge.md), [Avatar](components/avatar.md)
 - [Table](components/table.md), [List](components/list.md), [Data list](components/data-list.md)
 - [Timeline](components/timeline.md): events with markers, times and icons
+- [Chat](components/chat.md): conversation log, messages, typing indicator and prompt box
 - [Stat](components/stat.md) with sparkline, [Bar chart](components/bar-chart.md) with meter and legend, [Line chart](components/line-chart.md), [Progress](components/progress.md) with ring
 - [Accordion](components/accordion.md)
 
@@ -1831,6 +1834,8 @@ addTags(tags, incoming, { max?, allowDuplicates? })     // { tags, added, duplic
 niceScale(low, high, count?): { min, max, ticks }       // a readable chart axis
 linePath(values, { min, max }, area?, base?): string     // SVG path data in a 0–100 box
 showHoverCard(card, trigger) / hideHoverCard(card)      // open or close a hover card now
+followChat(log): () => void                            // keep a chat log at the bottom while the reader is there
+autoGrow(textarea) / isSendKey(event)                  // prompt helpers: grow with text; Enter without Shift or IME
 version: string
 ```
 
@@ -2656,6 +2661,86 @@ Every part renders one element and accepts that element's attributes:
 ## Accessibility
 
 - `CardTitle` is an `h3`. If the page outline needs another level, use a heading with the class instead: `<h2 className="bk-card-title">`.
+
+<!-- docs/components/masonry.md -->
+
+# Masonry
+
+> Cards of different heights in balanced columns, for galleries, notes and testimonials.
+
+```html
+<div
+    class="bk-masonry"
+    style="--columns: 3; --column-min: 160px"
+>
+    <article class="bk-tile">
+        <h3 class="bk-tile-title">Alfama at dusk</h3>
+        <p class="bk-tile-description">
+            Tiled walls, washing lines and the river below.
+        </p>
+    </article>
+    <article class="bk-tile">
+        <h3 class="bk-tile-title">Pastéis de nata</h3>
+    </article>
+    <article class="bk-tile">
+        <h3 class="bk-tile-title">Tram 28</h3>
+        <p class="bk-tile-description">
+            Get on at Martim Moniz before nine and you'll find a seat. Later it
+            fills with people going the whole way round.
+        </p>
+    </article>
+    <article class="bk-tile">
+        <h3 class="bk-tile-title">LX Factory</h3>
+        <p class="bk-tile-description">Bookshops in an old print works.</p>
+    </article>
+    <article class="bk-tile">
+        <h3 class="bk-tile-title">Miradouro da Graça</h3>
+    </article>
+    <article class="bk-tile">
+        <h3 class="bk-tile-title">Belém</h3>
+        <p class="bk-tile-description">
+            The tower, the monastery, and a queue worth joining.
+        </p>
+    </article>
+</div>
+```
+
+Items fill the first column from top to bottom, then the next. The layout uses CSS columns, so it needs no script and works in every current browser.
+
+## Usage
+
+```tsx
+import { Masonry, Tile, TileTitle } from 'bento-shad-ui/react';
+
+<Masonry
+    columns={3}
+    columnMin="220px"
+>
+    {notes.map((n) => (
+        <Tile key={n.id}>
+            <TileTitle>{n.title}</TileTitle>
+        </Tile>
+    ))}
+</Masonry>;
+```
+
+`columns` is the most columns; fewer are used when a column would be narrower than `columnMin`, down to one on phones.
+
+### HTML
+
+Set `--columns`, `--column-min` and `--gap` on `.bk-masonry`. Children are kept whole and never split across columns.
+
+## When to use it
+
+Use masonry when the order of items doesn't matter, such as photos, quotes or saved places. Reading order and Tab order go down each column, not across rows, so a list that is sorted (newest first, by price) belongs in a [Bento grid](bento-grid.md) or a [List](list.md) instead.
+
+## API
+
+<!-- props: MasonryProps -->
+
+## Accessibility
+
+- Screen readers and the Tab key follow the source order, which runs down the first column, then the second. Visually the items look like rows, so keep the order meaningless or use a grid.
 
 <!-- docs/components/media.md -->
 
@@ -6217,6 +6302,222 @@ For line, area or stacked charts, use a chart library (Recharts, Chart.js) with 
 
 - Charts render as `role="img"` with a text summary. Keep the summary specific: the values, not "a chart".
 - Don't rely on colour alone to tell series apart; label them in a legend or in text.
+
+<!-- docs/components/chat.md -->
+
+# Chat
+
+> A conversation log, messages, a typing indicator and a prompt box, for assistants and support chats.
+
+```html
+<div
+    class="bk-stack"
+    style="--gap: 12px; max-width: 520px; margin-inline: auto; width: 100%"
+>
+    <div
+        class="bk-chat"
+        role="log"
+        aria-label="Conversation with Pip"
+        style="max-height: 320px"
+        data-chat-demo
+    >
+        <div
+            class="bk-message"
+            data-from="user"
+        >
+            <div class="bk-message-body">
+                <div class="bk-message-content">
+                    <p>
+                        What should I pack for Lisbon in March?
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div
+            class="bk-message"
+            data-from="assistant"
+        >
+            <span class="bk-message-avatar">
+                <span
+                    class="bk-illustration"
+                    data-bk-character="pip"
+                    data-mood="happy"
+                ></span>
+            </span>
+            <div class="bk-message-body">
+                <div class="bk-message-meta">
+                    <span class="bk-message-name">Pip</span>
+                    <span>09:30</span>
+                </div>
+                <div class="bk-message-content">
+                    <p>
+                        Layers. March in Lisbon is mild by day and cool in the
+                        evening:
+                    </p>
+                    <ul>
+                        <li>a light jacket</li>
+                        <li>shoes with grip, for the polished stone streets</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form
+        class="bk-prompt"
+        data-chat-demo-form
+    >
+        <textarea
+            class="bk-prompt-input"
+            rows="1"
+            aria-label="Message"
+            placeholder="Ask about your trip"
+        ></textarea>
+        <div class="bk-prompt-footer">
+            <button
+                class="bk-button bk-prompt-send"
+                data-size="icon-sm"
+                type="submit"
+                aria-label="Send"
+            >
+                <svg
+                    class="bk-icon"
+                    aria-hidden="true"
+                >
+                    <use href="#i-arrow-right" />
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>
+```
+
+```js
+const log = document.querySelector('[data-chat-demo]');
+document
+    .querySelector('[data-chat-demo-form]')
+    .addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = event.currentTarget.querySelector('textarea');
+        const text = input.value.trim();
+        if (!text) return;
+        const message = document.createElement('div');
+        message.className = 'bk-message';
+        message.dataset.from = 'user';
+        message.innerHTML =
+            '<div class="bk-message-body"><div class="bk-message-content"><p class="bk-message-text"></p></div></div>';
+        message.querySelector('p').textContent = text;
+        log.append(message);
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+    });
+```
+
+Type a message and press Enter: the script above adds it to the log, and the log stays scrolled to the bottom. Shift+Enter adds a line. There's no model behind this preview, so connect your own.
+
+## Usage
+
+```tsx
+import {
+    ChatLog,
+    Message,
+    PencilCharacter,
+    PromptInput,
+    TypingIndicator,
+} from 'bento-shad-ui/react';
+
+<ChatLog label="Conversation with Pip">
+    {messages.map((m) => (
+        <Message
+            key={m.id}
+            from={m.role}
+            name={m.role === 'assistant' ? 'Pip' : undefined}
+            avatar={
+                m.role === 'assistant' ? (
+                    <PencilCharacter character="pip" mood="happy" />
+                ) : undefined
+            }
+            streaming={m.streaming}
+        >
+            {m.text}
+        </Message>
+    ))}
+    {waiting ? <TypingIndicator label="Pip is typing" /> : null}
+</ChatLog>
+<PromptInput
+    placeholder="Ask about your trip"
+    onSubmit={(text) => send(text)}
+    loading={replying}
+    onStop={stop}
+/>
+;
+```
+
+- **ChatLog** keeps to the bottom as messages arrive or stream in, but only while the reader is at the bottom. Scrolling up to read stops it, and scrolling back down starts it again. Give it a height (or put it in a flex column) so it scrolls.
+- **Message**: user messages are bubbles on the right, assistant messages plain text on the left. Plain-text children keep their line breaks. Pass elements for paragraphs, lists or rendered Markdown. `streaming` shows a pulsing dot and sets `aria-busy`.
+- **PromptInput** is a `<form>`. Enter sends and Shift+Enter adds a line; Enter while composing Japanese or Chinese text doesn't send. The field grows up to 200px. With `loading`, the send button becomes Stop.
+
+### HTML
+
+The classes are the same. Load the script and a `.bk-chat` follows new content, and Enter in a `.bk-prompt-input` submits its form. Your code adds the messages.
+
+## Examples
+
+### Streaming, attachments and actions
+
+```tsx
+
+<Message
+    from="assistant"
+    name="Pip"
+    streaming
+    actions={
+        <Button variant="ghost" size="xs">
+            Copy
+        </Button>
+    }
+>
+    {partialText}
+</Message>
+
+<PromptInput
+    onSubmit={send}
+    attachments={files.map((f) => (
+        <span key={f.name} className="bk-chip">
+            {f.name}
+            <button
+                type="button"
+                className="bk-chip-remove"
+                aria-label={`Remove ${f.name}`}
+                onClick={() => remove(f)}
+            />
+        </span>
+    ))}
+    actions={
+        <Button variant="ghost" size="icon-sm" aria-label="Attach a file">
+            <Paperclip />
+        </Button>
+    }
+/>
+```
+
+Show actions such as Copy once a message has finished streaming.
+
+## API
+
+<!-- props: ChatLogProps -->
+
+<!-- props: MessageProps -->
+
+<!-- props: PromptInputProps -->
+
+<!-- props: TypingIndicatorProps -->
+
+## Accessibility
+
+- The log has `role="log"`, so screen readers announce new messages. While a message streams, `aria-busy` asks them to wait for the finished text instead of reading every fragment. How well that is honoured varies between screen readers.
+- Name the log (`label`) and the prompt field (`label`, default "Message"). The send and stop buttons have names you can translate.
+- Give assistant messages a `name` so they are announced with who said them. A character avatar is decorative.
+- The typing indicator is a `role="status"` with text for screen readers; its dots are hidden from them.
 
 <!-- docs/components/data-list.md -->
 

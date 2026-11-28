@@ -923,6 +923,41 @@
 .bk-data-list-item > dd { min-width: 0; margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 .bk-data-list[data-orientation="vertical"] .bk-data-list-item { grid-template-columns: minmax(0, 1fr); }
 
+/* ---------- Masonry: columns of cards with their own heights ---------- */
+.bk-masonry { --gap: 12px; columns: var(--columns, 3) var(--column-min, 240px); column-gap: var(--gap); }
+.bk-masonry > * { break-inside: avoid; margin: 0 0 var(--gap); }
+
+/* ---------- Chat: log, messages, typing indicator, prompt ---------- */
+.bk-chat { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bk-message { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.bk-message[data-from="user"] { flex-direction: row-reverse; }
+.bk-message-avatar { display: grid; place-items: center; flex: none; }
+.bk-message-avatar > .bk-illustration { --size: 36px; }
+.bk-message-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%; }
+.bk-message[data-from="user"] .bk-message-body { align-items: flex-end; max-width: min(80%, 560px); }
+.bk-message-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12px; color: var(--muted-foreground); }
+.bk-message-name { font-weight: 600; color: var(--foreground); }
+.bk-message-content { min-width: 0; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.bk-message-content > :first-child { margin-top: 0; }
+.bk-message-content > :last-child { margin-bottom: 0; }
+.bk-message-text { margin: 0; white-space: pre-wrap; }
+.bk-message[data-from="user"] .bk-message-content { padding: 9px 14px; border-radius: 18px 18px 6px 18px; background: var(--secondary); color: var(--secondary-foreground); }
+.bk-message[data-streaming] .bk-message-content::after { content: ""; display: block; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: currentColor; opacity: .5; animation: bk-pulse 1s ease-in-out infinite; }
+.bk-message-actions { display: flex; flex-wrap: wrap; gap: 2px; margin-left: -6px; color: var(--muted-foreground); }
+.bk-message[data-from="user"] .bk-message-actions { margin: 0 -6px 0 0; }
+.bk-typing { display: inline-flex; align-items: center; gap: 4px; padding: 12px 14px; border-radius: 18px; background: var(--muted); }
+.bk-typing > span[aria-hidden] { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); animation: bk-typing 1.2s ease-in-out infinite; }
+.bk-typing > span[aria-hidden]:nth-child(2) { animation-delay: .15s; }
+.bk-typing > span[aria-hidden]:nth-child(3) { animation-delay: .3s; }
+.bk-prompt { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--input); border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s; }
+.bk-prompt:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 22%, transparent); }
+.bk-prompt-attachments { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 2px 0; }
+.bk-prompt-input { width: 100%; min-height: 28px; max-height: 200px; padding: 4px 6px; border: 0; background: none; color: var(--foreground); font: inherit; font-size: 14.5px; line-height: 1.5; resize: none; outline: none; field-sizing: content; overflow-y: auto; }
+.bk-prompt-input:focus-visible { outline: none; }
+.bk-prompt-input::placeholder { color: var(--muted-foreground); }
+.bk-prompt-footer { display: flex; align-items: center; gap: 4px; }
+.bk-prompt-send { margin-left: auto; border-radius: var(--radius-pill); }
+
 /* ---------- Hover card ---------- */
 .bk-hovercard { position: fixed; inset: auto; margin: 0; width: min(300px, calc(100vw - 16px)); padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .bk-hovercard:not([data-placed]) { opacity: 0; }
@@ -987,6 +1022,7 @@
 @keyframes bk-toast-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes bk-toast-out { to { opacity: 0; transform: translateX(24px); } }
 @keyframes bk-pulse { 50% { opacity: .55; } }
+@keyframes bk-typing { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 @keyframes bk-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .bk *, .bk *::before, .bk *::after, .bk-toast, .bk-dialog, .bk-sheet, .bk-command, .bk-menu, .bk-popover, .bk-combobox-list, .bk-hovercard { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

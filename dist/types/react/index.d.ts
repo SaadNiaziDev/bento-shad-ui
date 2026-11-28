@@ -16,6 +16,7 @@ export * from './inputs';
 export * from './content';
 export * from './hovercard';
 export * from './linechart';
+export * from './chat';
 export * from './theme';
 export * from './illustration';
 export { cx, Slot, useControllableState } from './utils';

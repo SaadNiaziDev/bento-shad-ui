@@ -66,6 +66,8 @@ addTags(tags, incoming, { max?, allowDuplicates? })     // { tags, added, duplic
 niceScale(low, high, count?): { min, max, ticks }       // a readable chart axis
 linePath(values, { min, max }, area?, base?): string     // SVG path data in a 0–100 box
 showHoverCard(card, trigger) / hideHoverCard(card)      // open or close a hover card now
+followChat(log): () => void                            // keep a chat log at the bottom while the reader is there
+autoGrow(textarea) / isSendKey(event)                  // prompt helpers: grow with text; Enter without Shift or IME
 version: string
 ```
 

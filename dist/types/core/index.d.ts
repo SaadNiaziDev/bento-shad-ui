@@ -2,6 +2,7 @@ import type { StartOptions } from './types';
 export { foldText, hideListbox, matchesQuery, showListbox } from './combobox';
 export { clampNumber, stepNumberInput } from './number';
 export { linePath, niceScale } from './chart';
+export { autoGrow, followChat, isSendKey } from './chat';
 export type { NiceScale } from './chart';
 export { enableHoverCards, hideHoverCard, HOVERCARD_CLOSE_DELAY, HOVERCARD_OPEN_DELAY, showHoverCard } from './hovercard';
 export { addTags, describeTagChange, splitTags } from './tags';

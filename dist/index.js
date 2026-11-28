@@ -234,6 +234,52 @@ function toast(input) {
   return dismiss;
 }
 
+// src/core/chat.ts
+var NEAR_BOTTOM = 48;
+function followChat(log) {
+  if (!isBrowser || typeof MutationObserver === "undefined") return () => {
+  };
+  let pinned = true;
+  const atBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_BOTTOM;
+  const onScroll = () => {
+    pinned = atBottom();
+  };
+  const observer = new MutationObserver(() => {
+    if (pinned) log.scrollTop = log.scrollHeight;
+  });
+  log.addEventListener("scroll", onScroll, { passive: true });
+  observer.observe(log, { childList: true, subtree: true, characterData: true });
+  log.scrollTop = log.scrollHeight;
+  return () => {
+    observer.disconnect();
+    log.removeEventListener("scroll", onScroll);
+  };
+}
+function autoGrow(textarea) {
+  if (!isBrowser || typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content")) return;
+  textarea.style.height = "auto";
+  textarea.style.height = `${textarea.scrollHeight}px`;
+}
+function isSendKey(event) {
+  return event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229;
+}
+function initChat(root, once2) {
+  for (const log of $$(".bk-chat", root)) {
+    if (isManaged(log) || !once2(log, "chat")) continue;
+    followChat(log);
+  }
+  for (const input of $$(".bk-prompt-input", root)) {
+    if (isManaged(input) || !once2(input, "prompt")) continue;
+    autoGrow(input);
+    input.addEventListener("input", () => autoGrow(input));
+    input.addEventListener("keydown", (event) => {
+      if (!isSendKey(event)) return;
+      event.preventDefault();
+      if (input.value.trim()) (input.form ?? input.closest("form"))?.requestSubmit();
+    });
+  }
+}
+
 // src/core/combobox.ts
 function foldText(text) {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -1039,6 +1085,7 @@ function init(root = isBrowser ? document : void 0) {
   initCombobox(root, once);
   initTags(root, once);
   initNumber(root, once);
+  initChat(root, once);
   initCalendar(root);
   for (const range of $$(".bk-slider", root)) if (!isManaged(range)) fillSlider(range);
   for (const box of $$(".bk-checkbox[data-indeterminate]", root)) box.indeterminate = true;
@@ -1202,17 +1249,20 @@ export {
   THEME_EVENT,
   THEME_STORAGE_KEY,
   addTags,
+  autoGrow,
   clampNumber,
   describeTagChange,
   enableHoverCards,
   enablePopoverPlacement,
   fillSlider,
   foldText,
+  followChat,
   getStoredTheme,
   getTheme,
   hideHoverCard,
   hideListbox,
   init,
+  isSendKey,
   isTheme,
   linePath,
   matchesQuery,

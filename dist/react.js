@@ -2148,6 +2148,22 @@ var DataListItem = React13.forwardRef(function DataListItem2({ label, className,
     /* @__PURE__ */ jsx12("dd", { children })
   ] });
 });
+var Masonry = React13.forwardRef(function Masonry2({ columns, columnMin, gap, className, style, ...props }, ref) {
+  return /* @__PURE__ */ jsx12(
+    "div",
+    {
+      ref,
+      className: cx("bk-masonry", className),
+      style: {
+        ...style,
+        ...columns !== void 0 ? { ["--columns"]: columns } : {},
+        ...columnMin ? { ["--column-min"]: columnMin } : {},
+        ...gap ? { ["--gap"]: gap } : {}
+      },
+      ...props
+    }
+  );
+});
 
 // src/react/hovercard.tsx
 import * as React14 from "react";
@@ -2343,46 +2359,146 @@ var LineChart = React15.forwardRef(function LineChart2({ label, labels, series, 
   );
 });
 
-// src/react/theme.tsx
+// src/react/chat.tsx
 import * as React16 from "react";
-import { getTheme, onThemeChange, resolveTheme, setTheme, themeScript } from "./index.js";
+import { autoGrow, followChat, isSendKey } from "./index.js";
 import { jsx as jsx15, jsxs as jsxs15 } from "react/jsx-runtime";
+var ChatLog = React16.forwardRef(function ChatLog2({ label, className, ...props }, ref) {
+  const own = React16.useRef(null);
+  React16.useEffect(() => own.current ? followChat(own.current) : void 0, []);
+  return /* @__PURE__ */ jsx15("div", { ref: composeRefs(own, ref), role: "log", "aria-label": label, className: cx("bk-chat", className), "data-bk-react": "", ...props });
+});
+var Message = React16.forwardRef(function Message2({ from, name, avatar, time, actions, streaming, className, children, ...props }, ref) {
+  return /* @__PURE__ */ jsxs15("div", { ref, className: cx("bk-message", className), "data-from": from, "data-streaming": flag(streaming), "aria-busy": streaming || void 0, ...props, children: [
+    avatar ? /* @__PURE__ */ jsx15("span", { className: "bk-message-avatar", children: avatar }) : null,
+    /* @__PURE__ */ jsxs15("div", { className: "bk-message-body", children: [
+      name || time ? /* @__PURE__ */ jsxs15("div", { className: "bk-message-meta", children: [
+        name ? /* @__PURE__ */ jsx15("span", { className: "bk-message-name", children: name }) : null,
+        time ? /* @__PURE__ */ jsx15("span", { children: time }) : null
+      ] }) : null,
+      /* @__PURE__ */ jsx15("div", { className: "bk-message-content", children: typeof children === "string" ? /* @__PURE__ */ jsx15("p", { className: "bk-message-text", children }) : children }),
+      actions ? /* @__PURE__ */ jsx15("div", { className: "bk-message-actions", children: actions }) : null
+    ] })
+  ] });
+});
+var TypingIndicator = React16.forwardRef(function TypingIndicator2({ label = "Typing", className, ...props }, ref) {
+  return /* @__PURE__ */ jsxs15("span", { ref, role: "status", className: cx("bk-typing", className), ...props, children: [
+    /* @__PURE__ */ jsx15("span", { "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx15("span", { "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx15("span", { "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx15("span", { className: "bk-sr-only", children: label })
+  ] });
+});
+function ArrowUp() {
+  return /* @__PURE__ */ jsx15("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx15("path", { d: "M12 19V5M5 12l7-7 7 7" }) });
+}
+var PromptInput = React16.forwardRef(function PromptInput2({
+  value,
+  defaultValue = "",
+  onValueChange,
+  onSubmit,
+  label = "Message",
+  placeholder,
+  loading,
+  onStop,
+  disabled,
+  attachments,
+  actions,
+  sendLabel = "Send",
+  stopLabel = "Stop",
+  className,
+  ...props
+}, ref) {
+  const [text, setText] = useControllableState(value, defaultValue, onValueChange);
+  const own = React16.useRef(null);
+  React16.useEffect(() => {
+    if (own.current) autoGrow(own.current);
+  }, [text]);
+  const send = () => {
+    const trimmed = text.trim();
+    if (!trimmed || loading || disabled) return;
+    onSubmit(trimmed);
+    if (value === void 0) setText("");
+  };
+  return /* @__PURE__ */ jsxs15(
+    "form",
+    {
+      className: cx("bk-prompt", className),
+      "data-bk-react": "",
+      onSubmit: (e) => {
+        e.preventDefault();
+        send();
+      },
+      ...props,
+      children: [
+        attachments ? /* @__PURE__ */ jsx15("div", { className: "bk-prompt-attachments", children: attachments }) : null,
+        /* @__PURE__ */ jsx15(
+          "textarea",
+          {
+            ref: composeRefs(own, ref),
+            className: "bk-prompt-input",
+            rows: 1,
+            "aria-label": label,
+            placeholder,
+            value: text,
+            disabled,
+            onChange: (e) => setText(e.target.value),
+            onKeyDown: (e) => {
+              if (!isSendKey(e.nativeEvent)) return;
+              e.preventDefault();
+              send();
+            }
+          }
+        ),
+        /* @__PURE__ */ jsxs15("div", { className: "bk-prompt-footer", children: [
+          actions,
+          loading ? /* @__PURE__ */ jsx15("button", { type: "button", className: "bk-button bk-prompt-send", "data-variant": "outline", "data-size": "icon-sm", "aria-label": stopLabel, disabled, onClick: onStop, children: /* @__PURE__ */ jsx15("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx15("rect", { x: "7", y: "7", width: "10", height: "10", rx: "1.5" }) }) }) : /* @__PURE__ */ jsx15("button", { type: "submit", className: "bk-button bk-prompt-send", "data-size": "icon-sm", "aria-label": sendLabel, disabled: disabled || !text.trim(), children: /* @__PURE__ */ jsx15(ArrowUp, {}) })
+        ] })
+      ]
+    }
+  );
+});
+
+// src/react/theme.tsx
+import * as React17 from "react";
+import { getTheme, onThemeChange, resolveTheme, setTheme, themeScript } from "./index.js";
+import { jsx as jsx16, jsxs as jsxs16 } from "react/jsx-runtime";
 var subscribe = (callback) => onThemeChange(() => callback());
 var getServerTheme = () => "system";
 var getServerResolved = () => "light";
 function useTheme() {
-  const theme = React16.useSyncExternalStore(subscribe, getTheme, getServerTheme);
-  const resolvedTheme = React16.useSyncExternalStore(subscribe, () => resolveTheme(getTheme()), getServerResolved);
+  const theme = React17.useSyncExternalStore(subscribe, getTheme, getServerTheme);
+  const resolvedTheme = React17.useSyncExternalStore(subscribe, () => resolveTheme(getTheme()), getServerResolved);
   return { theme, resolvedTheme, setTheme };
 }
 function ThemeScript({ nonce }) {
-  return /* @__PURE__ */ jsx15("script", { nonce, dangerouslySetInnerHTML: { __html: themeScript } });
+  return /* @__PURE__ */ jsx16("script", { nonce, dangerouslySetInnerHTML: { __html: themeScript } });
 }
 var ICONS = {
-  light: /* @__PURE__ */ jsxs15("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsx15("circle", { cx: "12", cy: "12", r: "4" }),
-    /* @__PURE__ */ jsx15("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" })
+  light: /* @__PURE__ */ jsxs16("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx16("circle", { cx: "12", cy: "12", r: "4" }),
+    /* @__PURE__ */ jsx16("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" })
   ] }),
-  dark: /* @__PURE__ */ jsx15("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx15("path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" }) }),
-  system: /* @__PURE__ */ jsxs15("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsx15("rect", { x: "2", y: "3", width: "20", height: "14", rx: "2" }),
-    /* @__PURE__ */ jsx15("path", { d: "M8 21h8M12 17v4" })
+  dark: /* @__PURE__ */ jsx16("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx16("path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" }) }),
+  system: /* @__PURE__ */ jsxs16("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx16("rect", { x: "2", y: "3", width: "20", height: "14", rx: "2" }),
+    /* @__PURE__ */ jsx16("path", { d: "M8 21h8M12 17v4" })
   ] })
 };
 function ThemeToggle({ className, labels = {} }) {
   const { theme } = useTheme();
   const names = { light: "Light theme", dark: "Dark theme", system: "System theme", ...labels };
-  return /* @__PURE__ */ jsx15("div", { role: "group", "aria-label": "Theme", className: cx("bk-toggle-group", className), "data-bk-react": "", children: ["light", "dark", "system"].map((t) => /* @__PURE__ */ jsx15("button", { type: "button", className: "bk-toggle", "aria-pressed": theme === t, "aria-label": names[t], onClick: () => setTheme(t), children: ICONS[t] }, t)) });
+  return /* @__PURE__ */ jsx16("div", { role: "group", "aria-label": "Theme", className: cx("bk-toggle-group", className), "data-bk-react": "", children: ["light", "dark", "system"].map((t) => /* @__PURE__ */ jsx16("button", { type: "button", className: "bk-toggle", "aria-pressed": theme === t, "aria-label": names[t], onClick: () => setTheme(t), children: ICONS[t] }, t)) });
 }
 
 // src/react/illustration.tsx
-import * as React17 from "react";
+import * as React18 from "react";
 import { renderCharacter } from "./illustrations.js";
-import { jsx as jsx16, jsxs as jsxs16 } from "react/jsx-runtime";
-var PencilCharacter = React17.forwardRef(function PencilCharacter2({ character, mood = "neutral", size = 160, label, className, style, ...props }, ref) {
+import { jsx as jsx17, jsxs as jsxs17 } from "react/jsx-runtime";
+var PencilCharacter = React18.forwardRef(function PencilCharacter2({ character, mood = "neutral", size = 160, label, className, style, ...props }, ref) {
   const idPrefix = useSafeId("ch");
-  const svg = React17.useMemo(() => renderCharacter(character, mood, { idPrefix, title: label }), [character, mood, idPrefix, label]);
-  return /* @__PURE__ */ jsx16(
+  const svg = React18.useMemo(() => renderCharacter(character, mood, { idPrefix, title: label }), [character, mood, idPrefix, label]);
+  return /* @__PURE__ */ jsx17(
     "span",
     {
       ref,
@@ -2393,8 +2509,8 @@ var PencilCharacter = React17.forwardRef(function PencilCharacter2({ character, 
     }
   );
 });
-var Tip = React17.forwardRef(function Tip2({ character, mood = "neutral", title, actions, side = "start", tone = "default", size = 96, onDismiss, dismissLabel = "Dismiss", className, children, ...props }, ref) {
-  return /* @__PURE__ */ jsxs16(
+var Tip = React18.forwardRef(function Tip2({ character, mood = "neutral", title, actions, side = "start", tone = "default", size = 96, onDismiss, dismissLabel = "Dismiss", className, children, ...props }, ref) {
+  return /* @__PURE__ */ jsxs17(
     "div",
     {
       ref,
@@ -2404,12 +2520,12 @@ var Tip = React17.forwardRef(function Tip2({ character, mood = "neutral", title,
       "data-tone": tone === "default" ? void 0 : tone,
       ...props,
       children: [
-        /* @__PURE__ */ jsx16(PencilCharacter, { character, mood, size }),
-        /* @__PURE__ */ jsxs16("div", { className: "bk-tip-bubble", children: [
-          title ? /* @__PURE__ */ jsx16("p", { className: "bk-tip-title", children: title }) : null,
-          children ? /* @__PURE__ */ jsx16("div", { className: "bk-tip-text", children }) : null,
-          actions ? /* @__PURE__ */ jsx16("div", { className: "bk-tip-actions", children: actions }) : null,
-          onDismiss ? /* @__PURE__ */ jsx16("button", { type: "button", className: "bk-button bk-tip-close", "data-variant": "ghost", "data-size": "icon-sm", "aria-label": dismissLabel, onClick: onDismiss, children: /* @__PURE__ */ jsx16("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx16("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null
+        /* @__PURE__ */ jsx17(PencilCharacter, { character, mood, size }),
+        /* @__PURE__ */ jsxs17("div", { className: "bk-tip-bubble", children: [
+          title ? /* @__PURE__ */ jsx17("p", { className: "bk-tip-title", children: title }) : null,
+          children ? /* @__PURE__ */ jsx17("div", { className: "bk-tip-text", children }) : null,
+          actions ? /* @__PURE__ */ jsx17("div", { className: "bk-tip-actions", children: actions }) : null,
+          onDismiss ? /* @__PURE__ */ jsx17("button", { type: "button", className: "bk-button bk-tip-close", "data-variant": "ghost", "data-size": "icon-sm", "aria-label": dismissLabel, onClick: onDismiss, children: /* @__PURE__ */ jsx17("svg", { className: "bk-icon", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx17("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null
         ] })
       ]
     }
@@ -2441,6 +2557,7 @@ export {
   CardFooter,
   CardHeader,
   CardTitle,
+  ChatLog,
   Checkbox,
   ChoiceCard,
   Combobox,
@@ -2470,7 +2587,9 @@ export {
   LineChart,
   List,
   ListItem,
+  Masonry,
   Media,
+  Message,
   Meter,
   Navbar,
   NavbarActions,
@@ -2482,6 +2601,7 @@ export {
   PencilCharacter,
   Popover,
   Progress,
+  PromptInput,
   Radio,
   RadioGroup,
   Rating,
@@ -2532,6 +2652,7 @@ export {
   Toggle,
   ToggleGroup,
   Tooltip,
+  TypingIndicator,
   barHeights,
   characters,
   closePopover,

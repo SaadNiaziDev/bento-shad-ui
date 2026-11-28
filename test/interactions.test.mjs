@@ -481,3 +481,37 @@ test('hover card helpers place the card under its trigger and clear it on hide',
   hideHoverCard(card);
   assert.equal(card.hasAttribute('data-placed'), false);
 });
+
+// Chat prompt
+const { isSendKey } = await import('../dist/index.js');
+
+test('isSendKey sends on Enter only, not Shift+Enter or during IME composition', () => {
+  assert.equal(isSendKey({ key: 'Enter', shiftKey: false, isComposing: false, keyCode: 13 }), true);
+  assert.equal(isSendKey({ key: 'Enter', shiftKey: true, isComposing: false, keyCode: 13 }), false);
+  assert.equal(isSendKey({ key: 'Enter', shiftKey: false, isComposing: true, keyCode: 13 }), false);
+  assert.equal(isSendKey({ key: 'Enter', shiftKey: false, isComposing: false, keyCode: 229 }), false);
+});
+
+test('prompt input submits its form on Enter with text, and not when empty', (t) => {
+  const env = environment(t);
+  domGlobals(t, env.window);
+  document.body.innerHTML = '<form class="bk-prompt"><textarea class="bk-prompt-input"></textarea></form>';
+  const form = document.querySelector('form');
+  const input = document.querySelector('textarea');
+  let submitted = 0;
+  form.requestSubmit = () => submitted++;
+  init(document);
+  const enter = (shiftKey = false) => {
+    const event = new window.Event('keydown', { bubbles: true, cancelable: true });
+    Object.assign(event, { key: 'Enter', shiftKey, isComposing: false, keyCode: 13 });
+    input.dispatchEvent(event);
+    return event;
+  };
+  assert.equal(enter().defaultPrevented, true, 'Enter never inserts a line break');
+  assert.equal(submitted, 0, 'an empty prompt is not sent');
+  input.value = 'Pack for Lisbon?';
+  enter();
+  assert.equal(submitted, 1);
+  assert.equal(enter(true).defaultPrevented, false, 'Shift+Enter adds a line');
+  assert.equal(submitted, 1);
+});

@@ -7,6 +7,7 @@
 - [Bento grid](components/bento-grid.md): the grid, tiles, spans, rows and tones
 - [Card](components/card.md): header, action, content and footer for standalone content
 - [Stack and Row](components/stack.md): spacing helpers
+- [Masonry](components/masonry.md): cards of different heights in balanced columns
 - [Separator](components/separator.md): horizontal and vertical rules
 - [Media](components/media.md): aspect-ratio box for images and video
 
@@ -36,6 +37,7 @@
 - [Badge](components/badge.md), [Avatar](components/avatar.md)
 - [Table](components/table.md), [List](components/list.md), [Data list](components/data-list.md)
 - [Timeline](components/timeline.md): events with markers, times and icons
+- [Chat](components/chat.md): conversation log, messages, typing indicator and prompt box
 - [Stat](components/stat.md) with sparkline, [Bar chart](components/bar-chart.md) with meter and legend, [Line chart](components/line-chart.md), [Progress](components/progress.md) with ring
 - [Accordion](components/accordion.md)
 

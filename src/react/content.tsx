@@ -111,3 +111,34 @@ export const DataListItem = React.forwardRef<HTMLDivElement, DataListItemProps>(
     </div>
   );
 });
+
+/* ---------------------------------------------------------------- Masonry */
+
+export interface MasonryProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Most columns. Fewer are used when they would be narrower than `columnMin`. Default 3. */
+  columns?: number;
+  /** Narrowest column, as a CSS length. Default `240px`. */
+  columnMin?: string;
+  /** Space between items, as a CSS length. Default `12px`. */
+  gap?: string;
+}
+
+/**
+ * Cards of different heights in columns, filled top to bottom then left to right.
+ * Reading and Tab order follow the columns, so use it for items whose order doesn't matter.
+ */
+export const Masonry = React.forwardRef<HTMLDivElement, MasonryProps>(function Masonry({ columns, columnMin, gap, className, style, ...props }, ref) {
+  return (
+    <div
+      ref={ref}
+      className={cx('bk-masonry', className)}
+      style={{
+        ...style,
+        ...(columns !== undefined ? { ['--columns' as string]: columns } : {}),
+        ...(columnMin ? { ['--column-min' as string]: columnMin } : {}),
+        ...(gap ? { ['--gap' as string]: gap } : {}),
+      }}
+      {...props}
+    />
+  );
+});

@@ -7,6 +7,7 @@ import { enablePopoverPlacement } from './popover';
 import { getStoredTheme, getTheme, setTheme, syncThemeButtons, watchSystemTheme } from './theme';
 import { toast } from './toast';
 import type { StartOptions, ToastOptions } from './types';
+import { initChat } from './chat';
 import { initCombobox } from './combobox';
 import { enableHoverCards } from './hovercard';
 import { initNumber } from './number';
@@ -16,6 +17,7 @@ import { fillSlider, initCalendar, initCommand, initTabs, once, openCommand, pic
 export { foldText, hideListbox, matchesQuery, showListbox } from './combobox';
 export { clampNumber, stepNumberInput } from './number';
 export { linePath, niceScale } from './chart';
+export { autoGrow, followChat, isSendKey } from './chat';
 export type { NiceScale } from './chart';
 export { enableHoverCards, hideHoverCard, HOVERCARD_CLOSE_DELAY, HOVERCARD_OPEN_DELAY, showHoverCard } from './hovercard';
 export { addTags, describeTagChange, splitTags } from './tags';
@@ -41,6 +43,7 @@ export function init(root: ParentNode = isBrowser ? document : (undefined as unk
   initCombobox(root, once);
   initTags(root, once);
   initNumber(root, once);
+  initChat(root, once);
   initCalendar(root);
   for (const range of $$<HTMLInputElement>('.bk-slider', root)) if (!isManaged(range)) fillSlider(range);
   for (const box of $$<HTMLInputElement>('.bk-checkbox[data-indeterminate]', root)) box.indeterminate = true;
