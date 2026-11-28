@@ -1,7 +1,7 @@
 ---
 title: Stat
 description: A key number with its label, a change versus a previous period, and an optional sparkline.
-group: Data display
+group: Charts
 ---
 
 ```html preview

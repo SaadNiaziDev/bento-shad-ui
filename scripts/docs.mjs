@@ -101,7 +101,7 @@ addPage('CONTRIBUTING.md', 'docs/contributing/', { navTitle: 'Contributing' });
 const byFile = new Map(pages.map((p) => [p.file, p]));
 const byUrl = new Map(pages.map((p) => [p.url, p]));
 
-const COMPONENT_GROUPS = ['Layout', 'Actions', 'Forms', 'Data display', 'Feedback', 'Overlays', 'Navigation', 'Illustrations'];
+const COMPONENT_GROUPS = ['Layout', 'Actions', 'Forms', 'Dates', 'Data display', 'Charts', 'Chat', 'Feedback', 'Overlays', 'Navigation', 'Illustrations'];
 for (const p of pages.filter((p) => p.file.startsWith('docs/components/'))) {
   if (!COMPONENT_GROUPS.includes(p.group)) throw new Error(`${p.file}: group "${p.group}" must be one of ${COMPONENT_GROUPS.join(', ')}`);
 }
