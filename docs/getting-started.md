@@ -35,10 +35,10 @@ You can mix layers: for example a Next.js marketing site on `bento-shad-ui/react
         />
         <link
             rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/bento.min.css"
+            href="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/bento.min.css"
         />
         <script
-            src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/bento.iife.min.js"
+            src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/bento.iife.min.js"
             defer
         ></script>
     </head>
@@ -119,7 +119,7 @@ Add `className="bk"` to `<body>` (or wrap your app in an element with it) so bas
 
 ## Versioning
 
-The library follows semantic versioning. Class names, data attributes, token names and React props are the public API. Until 1.0, minor versions (0.x.0) may include breaking changes and say so in `CHANGELOG.md`; patch versions never do. npm ranges like `^0.2.2` only accept patch releases while the version is below 1.0, so updates never surprise you. Pin exact versions in CDN URLs.
+The library follows semantic versioning. Class names, data attributes, token names and React props are the public API. Until 1.0, minor versions (0.x.0) may include breaking changes and say so in `CHANGELOG.md`; patch versions never do. npm ranges like `^0.3.0` only accept patch releases while the version is below 1.0, so updates never surprise you. Pin exact versions in CDN URLs.
 
 ## Next
 

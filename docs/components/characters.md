@@ -27,7 +27,7 @@ In HTML, load the illustrations script once. It draws every element with `data-b
 
 ```html
 <script
-    src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/illustrations.iife.min.js"
+    src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/illustrations.iife.min.js"
     defer
 ></script>
 
@@ -47,7 +47,7 @@ Or use a ready-made file. These use plain colours instead of tokens, so they wor
 
 ```html
 <img
-    src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/illustrations/biscuit-surprised.svg"
+    src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/illustrations/biscuit-surprised.svg"
     width="160"
     height="160"
     alt=""

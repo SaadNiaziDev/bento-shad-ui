@@ -11,7 +11,7 @@ Key facts for generating code with this library:
 - Fonts: Red Hat Text (body) and Red Hat Display (headings). There is no monospace font. Never add one.
 - Dark mode: `class="dark"` or `data-theme="dark|system"` on `<html>`; `setTheme()`; `<ThemeScript />` in `<head>`.
 - Illustrations: 8 pencil characters (`mira`, `theo`, `zara`, `kofi` people; `pip` owl, `dumpling` cat, `biscuit` dachshund, `moss` turtle) × 6 moods (`neutral`, `happy`, `surprised`, `sad`, `thinking`, `sleepy`). React: `<PencilCharacter character="pip" mood="thinking" />`, `<Empty illustration={…} />`. HTML: `<span data-bk-character="pip" data-mood="thinking"></span>` + `dist/illustrations.iife.min.js`. Pairings: empty → Pip thinking, loading → Moss sleepy, success → Mira happy, error → Dumpling sad, 404 → Biscuit surprised.
-- shadcn/ui projects: `npx shadcn@latest add https://raw.githubusercontent.com/SaadNiaziDev/bento-shad-ui/v0.2.2/r/bento-theme.json --overwrite`, then the same URL with `bento-grid.json`; use `BentoGrid`/`BentoTile` from `@/components/ui/bento-grid`.
+- shadcn/ui projects: `npx shadcn@latest add https://raw.githubusercontent.com/SaadNiaziDev/bento-shad-ui/v0.3.0/r/bento-theme.json --overwrite`, then the same URL with `bento-grid.json`; use `BentoGrid`/`BentoTile` from `@/components/ui/bento-grid`.
 
 ## Docs
 

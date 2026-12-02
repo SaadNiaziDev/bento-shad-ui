@@ -1,4 +1,4 @@
-/*! bento-shad-ui v0.2.2 | MIT | https://github.com/SaadNiaziDev/bento-shad-ui */
+/*! bento-shad-ui v0.3.0 | MIT | https://github.com/SaadNiaziDev/bento-shad-ui */
 
 // src/core/dom.ts
 var isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
@@ -1079,7 +1079,7 @@ function linePath(values, scale, area = false, base = 100) {
 }
 
 // src/core/index.ts
-var version = "0.2.2";
+var version = "0.3.0";
 function init(root = isBrowser ? document : void 0) {
   if (!isBrowser || !root) return;
   initTabs(root);

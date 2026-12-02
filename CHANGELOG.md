@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Breaking
+
+- React `Calendar` keyboard: the grid is one Tab stop (roving tabindex) instead of one per day. Arrow keys continue into the next or previous month; Home/End, Page Up/Page Down and Shift+Page Up/Down are added. Days rejected by `isDisabled` now use `aria-disabled` instead of `disabled`, so arrow keys can pass over them. If you styled them with `:disabled`, add `[aria-disabled="true"]`. Day buttons carry `data-date="YYYY-MM-DD"`.
+
 ### Added
 
 - **Combobox**: a text field that filters a list as you type, for one value or several shown as chips. It has option groups, descriptions, disabled options, a clear button, form submission through hidden inputs, and matching that ignores case and accents (every typed word must match the label or its keywords).
@@ -34,7 +40,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `placePopover` sets `--anchor-width` on the popover to the trigger's width.
 - Fixed: an Alert without an icon put its text in the 18px icon column, one or two letters per line. It now uses one full-width column, and the React `Alert` no longer renders an empty icon slot.
 - Plain `<ul>` and `<ol>` inside tiles, cards, messages, popovers, hover cards, dialogs and tips get a 1.25em indent, 4px between items and muted markers instead of the browser's 40px indent. The rule has zero specificity (`:where`), so your own list styles still win.
-- React `Calendar` keyboard: the grid is one Tab stop (roving tabindex) instead of one per day. Arrow keys continue into the next or previous month; Home/End, Page Up/Page Down and Shift+Page Up/Down are added. Days rejected by `isDisabled` now use `aria-disabled` instead of `disabled`, so arrow keys can pass over them. If you styled them with `:disabled`, add `[aria-disabled="true"]`. Day buttons carry `data-date="YYYY-MM-DD"`.
 - Added contrast tests for `muted-foreground` on `accent` and on `popover`, and 3:1 tests for `warning` (filled rating stars) on `card` and `background`.
 
 ## [0.2.2] - 2026-11-24
@@ -130,6 +135,8 @@ First public release.
 - Docs for HTML, React, shadcn, Flutter, theming, layout, components, JS API, accessibility and AI agents; `llms.txt` and `llms-full.txt`.
 - Tests: token parity, WCAG contrast, build output, React rendering and pure helpers. CI and GitHub Pages workflows.
 
+[0.3.0]: https://github.com/SaadNiaziDev/bento-shad-ui/releases/tag/v0.3.0
+[0.2.2]: https://github.com/SaadNiaziDev/bento-shad-ui/releases/tag/v0.2.2
 [0.2.1]: https://github.com/SaadNiaziDev/bento-shad-ui/releases/tag/v0.2.1
 [0.2.0]: https://github.com/SaadNiaziDev/bento-shad-ui/releases/tag/v0.2.0
 [0.1.2]: https://github.com/SaadNiaziDev/bento-shad-ui/releases/tag/v0.1.2

@@ -38,15 +38,15 @@ jsDelivr and unpkg serve every npm version. Pin the exact version in production:
 ```html
 <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/bento.min.css"
+    href="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/bento.min.css"
 />
 <script
-    src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/bento.iife.min.js"
+    src="https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/bento.iife.min.js"
     defer
 ></script>
 ```
 
-`https://unpkg.com/bento-shad-ui@0.2.2/dist/bento.min.css` works the same way. The script exposes `window.BentoUI` (`BentoUI.toast(...)`, `BentoUI.setTheme('dark')`) and starts itself.
+`https://unpkg.com/bento-shad-ui@0.3.0/dist/bento.min.css` works the same way. The script exposes `window.BentoUI` (`BentoUI.toast(...)`, `BentoUI.setTheme('dark')`) and starts itself.
 
 As an ES module without a bundler:
 
@@ -55,7 +55,7 @@ As an ES module without a bundler:
     import {
         start,
         toast,
-    } from 'https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/index.js';
+    } from 'https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/index.js';
     start();
 </script>
 ```
@@ -66,9 +66,9 @@ In a project that already ran `npx shadcn@latest init`:
 
 ```bash
 # 1. theme: colours, fonts, radius, tile sizes, light + dark. --overwrite is required
-npx shadcn@latest add https://raw.githubusercontent.com/SaadNiaziDev/bento-shad-ui/v0.2.2/r/bento-theme.json --overwrite
+npx shadcn@latest add https://raw.githubusercontent.com/SaadNiaziDev/bento-shad-ui/v0.3.0/r/bento-theme.json --overwrite
 # 2. BentoGrid + BentoTile component and the bento-grid / bento-tile utilities
-npx shadcn@latest add https://raw.githubusercontent.com/SaadNiaziDev/bento-shad-ui/v0.2.2/r/bento-grid.json
+npx shadcn@latest add https://raw.githubusercontent.com/SaadNiaziDev/bento-shad-ui/v0.3.0/r/bento-grid.json
 ```
 
 Without `--overwrite`, shadcn only adds the new tokens (`--brand`, `--tint-*`…) and keeps its own values for existing ones (`--primary`, `--radius`, `--font-sans`), leaving you with half of each theme.
@@ -80,7 +80,7 @@ Or copy `dist/shadcn-theme.css` over `app/globals.css`. See [shadcn.md](shadcn.m
 Copy `dist/flutter/bento_theme.dart` into `lib/` (from `node_modules/bento-shad-ui/dist/flutter/` or from the CDN):
 
 ```bash
-curl -o lib/bento_theme.dart https://cdn.jsdelivr.net/npm/bento-shad-ui@0.2.2/dist/flutter/bento_theme.dart
+curl -o lib/bento_theme.dart https://cdn.jsdelivr.net/npm/bento-shad-ui@0.3.0/dist/flutter/bento_theme.dart
 ```
 
 See [flutter.md](flutter.md).
